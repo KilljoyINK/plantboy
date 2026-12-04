@@ -270,7 +270,9 @@ document.addEventListener('error',e=>{const t=e.target;if(t.tagName!=='IMG')retu
 /* find where the plant sprites live once (in sprites/ or at the top level), so cards never flash a broken image */
 let SPR_BASE='sprites/';
 const sprReady=new Promise(r=>{const i=new Image();i.onload=()=>r(SPR_BASE='sprites/');i.onerror=()=>{const j=new Image();j.onload=()=>r(SPR_BASE='');j.onerror=()=>r(SPR_BASE='sprites/');j.src='066.png'};i.src='sprites/066.png'});
-const sprImg=(p,cls='sprite',locked=false)=>`<img class="${cls}${locked?' locked':''}" src="${esc(SPR_BASE+flat(p.sprite))}" data-no="${p.no}" alt="${locked?'Unknown plant':esc(p.common)}">`;
+const sprImg=(p,cls='sprite',locked=false)=>`<img class="${cls}${locked?' locked':''}" src="${esc(SPR_BASE+flat(p.sprite))}" data-no="${p.no}" alt="" decoding="sync">`;
+/* load every sprite once at start, so flipping cards never waits for a picture */
+const sprCache=[];sprReady.then(()=>ROSTER.forEach(p=>{const i=new Image();i.src=SPR_BASE+flat(p.sprite);sprCache.push(i)}));
 
 /* Fern frames: resolve each frame's real path once, then animate */
 const FERN={neutral:['happy-1'],thinking:['sleepy-1'],happy:['happy-1','happy-2','happy-3','happy-4'],surprised:['surprised-1','surprised-2','surprised-3','surprised-4'],sleepy:['sleepy-1','sleepy-2','sleepy-3','sleepy-4'],angry:['angry-1','angry-2','angry-3','angry-4']};
@@ -307,12 +309,13 @@ async function shrink(src,max,q=.85){const bmp=src instanceof Blob?await createI
 const LAYERS=['#vIdle','#video','#still','#ring','#sStatus','#vPlant','#vFern','#vInfo'];
 function scr(...on){LAYERS.forEach(s=>$(s).classList.toggle('hide',!on.includes(s)));if(!on.includes('#vFern'))clearInterval(timers.fernMini)}
 function status(t){const s=$('#sStatus');s.textContent=t;s.classList.remove('hide')}
-function showPlant(p,d,{locked=false}={}){const v=$('#vPlant');
+let lastPlantKey='';
+function showPlant(p,d,{locked=false}={}){const v=$('#vPlant');const key=[p?.no,d?.id,d?.photo?1:0,locked,G.donated.includes(p?.no)].join('|');$('#scr').setAttribute('aria-label',p?(locked?'Not found: ':'')+p.common:'Wild find');if(key===lastPlantKey&&!v.classList.contains('hide')){scr('#vPlant');return}lastPlantKey=key;
   if(p){v.style.setProperty('--tint',TINT[p.rarity]);v.innerHTML=`<span class="badge">#${pad(p.no)} <span class="stars">${stars(p.stars)}</span></span>${locked?'<span class="badge badge2 nf">NOT FOUND</span>':G.donated.includes(p.no)?'<span class="badge badge2">PRESSED</span>':''}${sprImg(p,'sprite big')}${d?.photo?`<img class="polar" src="${esc(d.photo)}" alt="Your photo">`:''}`}
   else{v.style.setProperty('--tint','#e4efcc');v.innerHTML=`<span class="badge">WILD FIND</span>${d?.photo||d?.ref?`<img class="big" style="object-fit:cover;width:60%" src="${esc(d.photo||d.ref)}" alt="">`:''}`}
   scr('#vPlant')}
-function showInfo(h,n,s,img){$('#vInfo').innerHTML=`${img||''}<div class="h">${esc(h)}</div>${n!=null?`<div class="n">${esc(n)}</div>`:''}${s?`<div class="s">${esc(s)}</div>`:''}`;scr('#vInfo')}
-function showFern(mood){scr('#vFern');animFern($('#fernMini'),mood||'happy')}
+function showInfo(h,n,s,img){lastPlantKey='';$('#vInfo').innerHTML=`${img||''}<div class="h">${esc(h)}</div>${n!=null?`<div class="n">${esc(n)}</div>`:''}${s?`<div class="s">${esc(s)}</div>`:''}`;scr('#vInfo')}
+function showFern(mood){lastPlantKey='';scr('#vFern');animFern($('#fernMini'),mood||'happy')}
 
 /* toasts on the screen */
 const tq=[];let tbusy=false;
