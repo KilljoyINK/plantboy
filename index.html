@@ -49,18 +49,21 @@ h1{font:18px/1.4 'Press Start 2P',monospace;margin:4px 0 2px;text-align:center;t
 }
 @media not ((orientation:landscape) and (min-width:700px)) and (max-height:720px){h1{display:none}.scr{width:min(100%,calc((100svh - 480px)*4/3))}
 }
-@media not ((orientation:landscape) and (min-width:700px)) and (max-height:900px){.grill{display:none}}
+
 .gb{background:var(--sh);border-radius:24px 24px 64px 24px;padding:14px 14px 18px;box-shadow:inset -6px -8px 0 var(--shD),inset 5px 5px 0 var(--shL),0 10px 0 rgba(20,30,10,.3)}
 .bezel{background:var(--bz);border-radius:10px 10px 32px 10px;padding:10px 12px 14px;box-shadow:inset 0 3px 0 #1a1f15}
 .bezel p.lbl{margin:0 0 8px;font:9px 'Press Start 2P',monospace;color:#c9d8a6}
 .bezel p.lbl i{font-style:normal;color:#f28bb0}
+#colorBtn{all:unset;cursor:pointer;font:inherit;color:inherit;padding:4px 2px;margin:-4px -2px}
+#colorBtn:focus-visible{outline:2px dashed #c9d8a6;outline-offset:2px}
+.gb,#menu,.brand,.grill i{transition:background-color .35s,color .35s,box-shadow .35s}
 </style>
 <div class="wrap" id="wrap">
-  <h1>PlantBoy</h1>
+  <h1 class="sr">PlantBoy</h1>
   <p class="sub">Scan real plants, fill your PlantDex and help Professor Fern.</p>
   <div class="gb" id="gb">
     <div class="bezel">
-      <p class="lbl">PLANT DEX &#9656; <i>COLOR</i></p>
+      <p class="lbl"><button type="button" id="colorBtn" aria-label="Change the device color">PLANT BOY <i>COLOR</i></button></p>
 
 <style>
 .scr{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:3px;background:#eef6d8;color:#22301a;touch-action:pan-y}
@@ -77,6 +80,7 @@ h1{font:18px/1.4 'Press Start 2P',monospace;margin:4px 0 2px;text-align:center;t
 #vPlant .locked{filter:brightness(0) opacity(.32)}
 .badge{position:absolute;left:8px;top:6px;font:10px 'Press Start 2P',monospace;background:var(--paper);border:2px solid var(--dk);padding:4px 6px}
 .badge2{left:auto;right:8px}
+.badge.nf{background:#8c2c52;color:#fff;border-color:#4f1027}
 .stars{color:#c98a12;letter-spacing:1px}
 #vPlant .polar{position:absolute;right:8px;bottom:8px;width:24%;aspect-ratio:1;object-fit:cover;border:4px solid #fff;box-shadow:2px 2px 0 var(--dk);transform:rotate(4deg)}
 #vFern{background:#cfe9f0}
@@ -111,13 +115,13 @@ h1{font:18px/1.4 'Press Start 2P',monospace;margin:4px 0 2px;text-align:center;t
     </div>
 
 <style>
-#msg{position:relative;margin-top:12px;background:var(--paper) repeating-linear-gradient(var(--paper) 0 25px,var(--line) 25px 26px);color:var(--dk);border:3px solid var(--dk);box-shadow:4px 4px 0 var(--dk);padding:10px 12px 10px;font:21px/1.25 'VT323',monospace}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+#msg{display:flex;flex-direction:column;height:var(--cardh,420px);position:relative;margin-top:12px;background:var(--paper) repeating-linear-gradient(var(--paper) 0 25px,var(--line) 25px 26px);color:var(--dk);border:3px solid var(--dk);box-shadow:4px 4px 0 var(--dk);padding:10px 12px 10px;font:21px/1.25 'VT323',monospace}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;flex:none}
 .nav button{width:48px;height:42px;font-size:12px;flex:none}
 .nav span{font-size:20px;opacity:.8;text-align:center}
 .chip{border:3px solid var(--dk);box-shadow:3px 3px 0 var(--dk);background:var(--gold)}
 .chip:active,.pbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--dk)}
-.rc{height:var(--rch,212px);overflow:hidden;border-top:3px solid var(--pink);padding-top:10px;transform-origin:50% 0}
+.rc{flex:1;min-height:0;overflow:hidden;border-top:3px solid var(--pink);padding-top:10px;transform-origin:50% 0}
 .rc.flip{animation:flip .3s ease-out}@keyframes flip{from{transform:perspective(500px) rotateX(-70deg);opacity:.3}}
 .rc.slide{animation:slide .2s ease-out}@keyframes slide{from{transform:translateX(14px);opacity:0}}
 .rc h2{font:13px/1.6 'Press Start 2P',monospace;margin:0 0 6px}
@@ -139,11 +143,11 @@ h1{font:18px/1.4 'Press Start 2P',monospace;margin:4px 0 2px;text-align:center;t
 input.t,select.t,textarea.t{width:100%;min-height:40px;border:3px solid var(--dk);background:#fff;color:var(--dk);padding:2px 8px;font-size:20px;border-radius:0}
 textarea.t{min-height:54px;height:54px;font-size:15px;resize:none}
 label.f{display:block;font-size:19px;margin:0 0 6px}
-.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0;flex:none}
 .pager button{min-width:82px;height:40px;font-size:10px;background:var(--paper);border:3px solid var(--dk)}
 .pager button:disabled{opacity:.3;cursor:default}
 .dots{font-size:17px;letter-spacing:3px;color:var(--pink);text-align:center}
-.act{height:52px}.act>*{margin-top:8px!important}
+.act:empty{display:none}.act>*{margin-top:8px!important}
 .cand img{width:48px;height:48px;float:right;margin-left:6px}
 .links a{color:#2f6a2a}
 </style>
@@ -151,11 +155,15 @@ label.f{display:block;font-size:19px;margin:0 0 6px}
 
 <style>
 .ctl{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:0 6px}
-#menu{font-size:12px;color:#e8f4cf;background:#34511f;border:0;border-radius:24px;padding:14px 18px;min-height:48px;box-shadow:0 4px 0 #1f3212}
-#menu:active{transform:translateY(3px);box-shadow:0 1px 0 #1f3212}
+#menu{font-size:12px;color:#f2f6e6;background:var(--menu,#34511f);border:0;border-radius:24px;padding:14px 18px;min-height:48px;box-shadow:0 4px 0 var(--menuS,#1f3212)}
+#menu:active{transform:translateY(3px);box-shadow:0 1px 0 var(--menuS,#1f3212)}
 #a{width:72px;height:72px;border-radius:50%;background:var(--gold);border:0;font-size:22px;box-shadow:inset -5px -7px 0 #b5812a,0 6px 0 #2f4a1c}
 #a:active,#a.on{transform:translateY(4px);box-shadow:inset -5px -7px 0 #b5812a,0 2px 0 #2f4a1c}
 #a small{display:block;font-size:7px;margin-top:4px;opacity:.75}
+.foot{position:relative;display:flex;justify-content:center;align-items:center;margin-top:12px;min-height:34px}
+.foot .grill{position:absolute;right:4px;bottom:-2px;margin:0}
+.brand{font:15px/1 "Press Start 2P",monospace;color:var(--b1,#3e6a22);text-shadow:1px 1px 0 var(--shL),-1px -1px 0 var(--shD);letter-spacing:.02em;white-space:nowrap}.brand i{font-style:normal;color:var(--b2,#1c3a0e)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .grill{display:flex;gap:6px;justify-content:flex-end;margin-top:10px;padding-right:10px}
 .grill i{width:5px;height:30px;border-radius:3px;background:var(--shD);transform:rotate(-28deg)}
 .how{margin-top:20px;background:light-dark(#fbf6e4,#2c3326);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 12px;font-size:20px}
@@ -170,7 +178,7 @@ label.f{display:block;font-size:19px;margin:0 0 6px}
  .bezel{grid-row:1/4;align-self:center;border-radius:10px 10px 10px 32px}
  .scr{width:var(--sw)}
  #msg{margin:0;grid-column:2;grid-row:1}
- .ctl{grid-column:2;grid-row:2;margin:0}.grill{grid-column:2;grid-row:3;margin:0}
+ .ctl{grid-column:2;grid-row:2;margin:0}.foot{grid-column:2;grid-row:3;margin:0}
  #a{width:72px;height:72px}
 }
 </style>
@@ -178,7 +186,7 @@ label.f{display:block;font-size:19px;margin:0 0 6px}
       <button id="menu" type="button">MENU</button>
       <button id="a" type="button" aria-label="A button">A</button>
     </div>
-    <div class="grill" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="foot"><span class="brand" aria-hidden="true">Plant<i>Boy</i></span><div class="grill" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
   </div>
   <p class="how"><b>How to play</b> Press MENU to pick Scan, PlantDex, Herbarium, Goals or Settings. Flip plant cards with &#9664; &#9654; or a swipe on the screen. Use Back and More to turn a card's pages. A does the main thing on each screen: scan, catch, donate.<span class="kb"> On a computer: &#8592; &#8594; flip cards, &#8593; &#8595; turn pages, Space or Enter is A, Esc is MENU.</span></p>
   <p class="credit">Developed by Madot G.</p>
@@ -297,7 +305,7 @@ const LAYERS=['#vIdle','#video','#still','#ring','#sStatus','#vPlant','#vFern','
 function scr(...on){LAYERS.forEach(s=>$(s).classList.toggle('hide',!on.includes(s)));if(!on.includes('#vFern'))clearInterval(timers.fernMini)}
 function status(t){const s=$('#sStatus');s.textContent=t;s.classList.remove('hide')}
 function showPlant(p,d,{locked=false}={}){const v=$('#vPlant');
-  if(p){v.style.setProperty('--tint',TINT[p.rarity]);v.innerHTML=`<span class="badge">#${pad(p.no)} <span class="stars">${stars(p.stars)}</span></span>${G.donated.includes(p.no)?'<span class="badge badge2">PRESSED</span>':''}${sprImg(p,'sprite big',locked)}${d?.photo?`<img class="polar" src="${esc(d.photo)}" alt="Your photo">`:''}`}
+  if(p){v.style.setProperty('--tint',TINT[p.rarity]);v.innerHTML=`<span class="badge">#${pad(p.no)} <span class="stars">${stars(p.stars)}</span></span>${locked?'<span class="badge badge2 nf">NOT FOUND</span>':G.donated.includes(p.no)?'<span class="badge badge2">PRESSED</span>':''}${sprImg(p,'sprite big')}${d?.photo?`<img class="polar" src="${esc(d.photo)}" alt="Your photo">`:''}`}
   else{v.style.setProperty('--tint','#e4efcc');v.innerHTML=`<span class="badge">WILD FIND</span>${d?.photo||d?.ref?`<img class="big" style="object-fit:cover;width:60%" src="${esc(d.photo||d.ref)}" alt="">`:''}`}
   scr('#vPlant')}
 function showInfo(h,n,s,img){$('#vInfo').innerHTML=`${img||''}<div class="h">${esc(h)}</div>${n!=null?`<div class="n">${esc(n)}</div>`:''}${s?`<div class="s">${esc(s)}</div>`:''}`;scr('#vInfo')}
@@ -320,13 +328,14 @@ function card({nav=null,pg_=null,anim=''}={}){
   fitCard()}
 function fitCard(){const rc=$('.rc');if(!rc)return;let f=21;rc.style.fontSize='';while(rc.scrollHeight>rc.clientHeight+2&&f>16){f--;rc.style.fontSize=f+'px'}}
 /* size the card so the whole device fits the screen: no scrolling while playing */
-function setRch(){const root=document.documentElement,cur=parseFloat(getComputedStyle(root).getPropertyValue('--rch'))||212;
+function setRch(){const root=document.documentElement,cur=$('#msg').getBoundingClientRect().height||420;
   const r=$('#gb').getBoundingClientRect(),bottom=r.bottom+scrollY;const delta=innerHeight-14-bottom;
-  root.style.setProperty('--rch',clamp(Math.round(cur+delta),130,380)+'px')}
+  const land=matchMedia('(orientation:landscape) and (min-width:700px)').matches;
+  root.style.setProperty('--cardh',clamp(Math.round(cur+delta),land?300:345,land?560:345)+'px')}
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{setRch();render()},120)});
 document.fonts?.ready.then(()=>{setRch();render()});
 const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
-const perPage=()=>{const r=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rch'))||212;return clamp(Math.floor((r-40)/46),2,7)};
+const perPage=()=>{const r=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cardh'))||420)-200;return clamp(Math.floor((r-40)/46),2,7)};
 
 /* ---------- views ---------- */
 function go(v,opts={}){if(v!=='scan'&&stream)stopLive();view=v;pg=0;beep(520,.04,'triangle');render(opts.anim||'flip')}
@@ -344,7 +353,7 @@ let cands=[],ci=0,lastPhoto=null,busy=false;
 function vScan(){
   if(stream)scr('#video','#ring','#sStatus');else if($('#still').getAttribute('src'))scr('#still','#sStatus');else scr('#vIdle');
   if(cands.length){const c=cands[ci];navTitle=`Match ${ci+1} of ${cands.length}`;
-    pages=[`<div class="cand">${c.p?sprImg(c.p,'sprite',!caughtNo(c.p.no)):''}<h2>${esc(c.p?.common||c.common||c.sci)}</h2><p><i>${esc(c.sci)}</i></p><p>${c.p?`<em class="${c.p.type==='food'?'o':'g'}">DEX #${pad(c.p.no)}</em> <span class="stars">${stars(c.p.stars)}</span>`:'<em>WILD FIND</em>'}</p>${c.score?`<p class="k">Match: ${Math.round(c.score*100)}%</p><div class="meter"><i style="width:${Math.round(c.score*100)}%"></i></div>`:''}${dex.some(d=>d.id===idOf(c))?'<p class="k">Already caught: catching again counts as seen.</p>':''}</div>`];
+    pages=[`<div class="cand">${c.p?sprImg(c.p,'sprite'):''}<h2>${esc(c.p?.common||c.common||c.sci)}</h2><p><i>${esc(c.sci)}</i></p><p>${c.p?`<em class="${c.p.type==='food'?'o':'g'}">DEX #${pad(c.p.no)}</em> <span class="stars">${stars(c.p.stars)}</span>`:'<em>WILD FIND</em>'}</p>${c.score?`<p class="k">Match: ${Math.round(c.score*100)}%</p><div class="meter"><i style="width:${Math.round(c.score*100)}%"></i></div>`:''}${dex.some(d=>d.id===idOf(c))?'<p class="k">Already caught: catching again counts as seen.</p>':''}</div>`];
     actions=`<div class="row" style="margin-top:8px"><button class="pbtn go" data-act="catch" style="flex:1">Catch it! (A)</button><button class="pbtn" data-act="again">Scan again</button></div>`;return}
   pages=[`<h2>Scan a plant</h2><div class="row"><button class="pbtn go" data-act="live">${stream?'Stop camera':'Live ID'}</button><button class="pbtn" data-act="photo">Photo</button></div><label class="f" style="margin-top:8px">Plant part <select class="t" id="organ" style="width:auto;min-height:34px"><option value="auto">Auto</option><option value="flower">Flower</option><option value="leaf">Leaf</option><option value="fruit">Fruit</option><option value="bark">Bark</option></select></label><p class="k">${stream?'Hold still. The ring fills, then it scans.':'Press A for live ID.'}</p>`,
    `<h2>Search by name</h2><form id="searchForm" class="row"><input class="t" id="q" placeholder="e.g. sunflower" aria-label="Plant name" style="flex:1"><button class="pbtn">Find</button></form><p class="k" style="margin-top:6px">Manual catches count too.</p>`]}
@@ -362,7 +371,7 @@ function vDex(){const list=dexList();dexI=clamp(dexI,0,Math.max(0,list.length-1)
   if(it.wild){const d=it.wild;showPlant(null,d);pages=[`${sel}<h2>${esc(d.common||d.sci)}</h2><p><i>${esc(d.sci)}</i></p><p class="k">Not in the PlantDex roster. Caught ${esc(d.caught||'')}.</p>`,`<h3>More</h3>${row('Family',d.family)}${row('Lineage',d.tax)}${d.gbifId?`<p class="links"><a href="https://www.gbif.org/species/${esc(d.gbifId)}" target="_blank" rel="noopener">GBIF page</a></p>`:''}`];return}
   const p=it.p,d=caughtNo(p.no);showPlant(p,d,{locked:!d});
   const shows=p.hours==='day'?'Daytime':p.hours==='morning'?'Mornings':'Dusk and night';
-  if(!d){pages=[`${sel}<h2>???</h2><p><span class="stars">${stars(p.stars)}</span> ${p.rarity}${p.type==='food'?' · food':''}</p><p>Not caught yet.</p><p class="k">${inSeason(p)?'It is in season now!':'Out of season right now.'}</p>`,`<h3>Hint</h3>${calendar(p)}${row('Where',p.habitat)}${row('Shows up',shows)}${row('Worth',p.seeds.toLocaleString()+' seeds')}`];return}
+  if(!d){pages=[`${sel}<h2>${esc(p.common)}</h2><p><i>${esc(p.sci)}</i></p><p><span class="stars">${stars(p.stars)}</span> ${p.rarity}${p.type==='food'?' · food':''} · not caught yet</p><p class="k">${inSeason(p)?'It is in season now!':'Out of season right now.'}</p>`,`<h3>Hint</h3>${calendar(p)}${row('Where',p.habitat)}${row('Shows up',shows)}${row('Worth',p.seeds.toLocaleString()+' seeds')}`];return}
   pages=[`${sel}<h2>${esc(p.common)}${G.donated.includes(p.no)?' <em class="g">PRESSED</em>':''}${p.type==='food'?' <em class="o">FOOD</em>':''}</h2><p><i>${esc(p.sci)}</i></p><p><span class="stars">${stars(p.stars)}</span> ${p.rarity} · seen ${d.seen||1}×</p><p class="k">Caught ${esc(d.caught||'')}</p>`,
    `<h3>Season</h3>${calendar(p)}${row('Shows up',shows)}${row('Where',p.habitat)}`,
    `<h3>Did you know?</h3><p>${esc(p.fact)}</p>${p.type==='food'?`${row('What you eat',p.food)}<p class="k">Never eat a plant on an app ID alone.</p>`:''}`,
@@ -524,6 +533,21 @@ $('#a2').onclick=nextLine;$('.stg').onclick=nextLine;
 $('#skip').onclick=()=>{if(!sc)return;const L=SCENES[sc.id].lines;const i=L.findIndex(l=>l.ask==='name');if(i>=0&&!G.name&&sc.i<i){clearInterval(sc.timer);sc.typing=false;sc.i=i-1;$('#nameForm').classList.add('hide');return nextLine()}endScene()};
 $('#nameForm').onsubmit=e=>{e.preventDefault();G.name=$('#nameIn').value.trim().slice(0,14)||'Sprout';saveG();$('#nameForm').classList.add('hide');nextLine()};
 document.addEventListener('keydown',e=>{if(!sc||e.target.matches('input'))return;if(e.key==='Enter'||e.key===' '||e.key==='a'){e.preventDefault();nextLine()}});
+
+/* ---------- device colors: tap "PLANT BOY COLOR" ---------- */
+const SHELLS=[
+ ['Leaf','#5f8f3a','#456b28','#84b35a','#3e6a22','#1c3a0e','#34511f','#1f3212'],
+ ['Berry','#c0476f','#953253','#de6f93','#8c2c4c','#4f1027','#6e1f3a','#43101f'],
+ ['Grape','#7b55b8','#5c3d8f','#9c7bd6','#553384','#2b1650','#3f2766','#26163f'],
+ ['Teal','#2f9c96','#20726e','#57bdb7','#1c6b66','#0b3a37','#175651','#0b2f2c'],
+ ['Dandelion','#e3b23c','#b98a1f','#f2cc6a','#8a6410','#4a3505','#7a5a12','#4a360a'],
+ ['Clay','#b4583d','#8c3f2a','#cf7656','#7a3422','#3e1810','#5a3626','#3a2218']];
+let shellI=(+(store.get('pb_shell')||0))%SHELLS.length;
+function paintShell(){const [,sh,shD,shL,b1,b2,m,mS]=SHELLS[shellI],r=document.documentElement.style;
+  Object.entries({'--sh':sh,'--shD':shD,'--shL':shL,'--b1':b1,'--b2':b2,'--menu':m,'--menuS':mS}).forEach(([k,v])=>r.setProperty(k,v));
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',sh)}
+paintShell();
+$('#colorBtn').addEventListener('click',()=>{shellI=(shellI+1)%SHELLS.length;store.set('pb_shell',shellI);paintShell();beep(500+shellI*90,.06,'triangle');$$('.tst.col').forEach(x=>x.remove());clearTimeout(window.colT);const d=document.createElement('div');d.className='tst col';d.setAttribute('role','status');d.innerHTML=`<div><b>Color: ${SHELLS[shellI][0]}</b>Tap PLANT BOY COLOR again to change it.</div>`;$('#tstHost').append(d);window.colT=setTimeout(()=>d.remove(),1800)});
 
 /* ---------- start ---------- */
 openDB().then(d=>{db=d}).catch(()=>{}).finally(async()=>{await reload();render();setRch();render();checkGoals();checkStory()});
