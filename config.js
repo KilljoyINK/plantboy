@@ -10,7 +10,7 @@
 //   Players who add their own key in Settings have no limit.
 
 window.PLANTBOY_CONFIG = {
-  plantnetKey: "PASTE_YOUR_KEY_HERE",
+  plantnetKey: "2b10fsAgmxG0eqUuRYzjLG7K7u",
   project: "all",
   dailyLimitPerPlayer: 25
 };
