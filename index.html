@@ -267,7 +267,10 @@ const flat=u=>u.split('/').pop();
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName!=='IMG')return;const tried=+(t.dataset.try||0);
   if(tried===0&&t.getAttribute('src')&&t.getAttribute('src').includes('/')){t.dataset.try=1;t.src=flat(t.getAttribute('src'));return}
   if(t.dataset.try!=='2'){t.dataset.try=2;t.src=t.dataset.no?standIn(ROSTER[t.dataset.no-1]):FERN_SVG}},true);
-const sprImg=(p,cls='sprite',locked=false)=>`<img class="${cls}${locked?' locked':''}" src="${esc(p.sprite)}" data-no="${p.no}" alt="${locked?'Unknown plant':esc(p.common)}">`;
+/* find where the plant sprites live once (in sprites/ or at the top level), so cards never flash a broken image */
+let SPR_BASE='sprites/';
+const sprReady=new Promise(r=>{const i=new Image();i.onload=()=>r(SPR_BASE='sprites/');i.onerror=()=>{const j=new Image();j.onload=()=>r(SPR_BASE='');j.onerror=()=>r(SPR_BASE='sprites/');j.src='066.png'};i.src='sprites/066.png'});
+const sprImg=(p,cls='sprite',locked=false)=>`<img class="${cls}${locked?' locked':''}" src="${esc(SPR_BASE+flat(p.sprite))}" data-no="${p.no}" alt="${locked?'Unknown plant':esc(p.common)}">`;
 
 /* Fern frames: resolve each frame's real path once, then animate */
 const FERN={neutral:['happy-1'],thinking:['sleepy-1'],happy:['happy-1','happy-2','happy-3','happy-4'],surprised:['surprised-1','surprised-2','surprised-3','surprised-4'],sleepy:['sleepy-1','sleepy-2','sleepy-3','sleepy-4'],angry:['angry-1','angry-2','angry-3','angry-4']};
@@ -332,8 +335,9 @@ function setRch(){const root=document.documentElement,cur=$('#msg').getBoundingC
   const r=$('#gb').getBoundingClientRect(),bottom=r.bottom+scrollY;const delta=innerHeight-14-bottom;
   const land=matchMedia('(orientation:landscape) and (min-width:700px)').matches;
   root.style.setProperty('--cardh',clamp(Math.round(cur+delta),land?300:345,land?560:345)+'px')}
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{setRch();render()},120)});
-document.fonts?.ready.then(()=>{setRch();render()});
+/* phones resize the page whenever the address bar slides; only redraw when the width really changes */
+let rz,lastW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-lastW)<2)return;lastW=innerWidth;clearTimeout(rz);rz=setTimeout(()=>{setRch();render()},150)});
+document.fonts?.ready.then(()=>{setRch();fitCard()});
 const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
 const perPage=()=>{const r=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cardh'))||420)-200;return clamp(Math.floor((r-40)/46),2,7)};
 
@@ -345,7 +349,7 @@ function render(anim=''){
   card({nav:navTitle,anim})}
 
 function vMenu(){const b=bountyPlant(),done=G.bountyDay===today();
-  showInfo('PLANTBOY',`${dexed().length}/${ROSTER.length}`,`${G.seeds.toLocaleString()} seeds · ${G.name?'Hi, '+G.name+'!':'Welcome!'}`,`<img class="sprite" src="sprites/066.png" data-no="66" alt="">`);
+  showInfo('PLANTBOY',`${dexed().length}/${ROSTER.length}`,`${G.seeds.toLocaleString()} seeds · ${G.name?'Hi, '+G.name+'!':'Welcome!'}`,`<img class="sprite" src="${SPR_BASE}066.png" data-no="66" alt="">`);
   pages=[`<h2>Menu</h2><div class="grid2"><button class="pbtn go" data-go="scan">Scan</button><button class="pbtn" data-go="dex">PlantDex</button><button class="pbtn" data-go="herb">Herbarium</button><button class="pbtn" data-go="goals">Goals</button><button class="pbtn" data-go="settings">Settings</button><button class="pbtn gold" data-go="bounty">Bounty</button></div><p class="k" style="margin-top:8px">Press A to start scanning.</p>`,
    `<h3>Today's bounty</h3>${done?'<p>Done for today! Come back tomorrow for a new one.</p>':`<p>Catch a <b>${esc(b.common)}</b> today for triple seeds.</p><p class="k">Look in: ${esc(b.habitat.toLowerCase())}.</p>`}<p class="k">Season: ${season()} · ${G.days.length} day${G.days.length===1?'':'s'} out hunting</p>`]}
 
@@ -550,7 +554,7 @@ paintShell();
 $('#colorBtn').addEventListener('click',()=>{shellI=(shellI+1)%SHELLS.length;store.set('pb_shell',shellI);paintShell();beep(500+shellI*90,.06,'triangle');$$('.tst.col').forEach(x=>x.remove());clearTimeout(window.colT);const d=document.createElement('div');d.className='tst col';d.setAttribute('role','status');d.innerHTML=`<div><b>Color: ${SHELLS[shellI][0]}</b>Tap PLANT BOY COLOR again to change it.</div>`;$('#tstHost').append(d);window.colT=setTimeout(()=>d.remove(),1800)});
 
 /* ---------- start ---------- */
-openDB().then(d=>{db=d}).catch(()=>{}).finally(async()=>{await reload();render();setRch();render();checkGoals();checkStory()});
+openDB().then(d=>{db=d}).catch(()=>{}).finally(async()=>{await reload();await sprReady;render();setRch();render();checkGoals();checkStory()});
 }
 </script>
 </body>
