@@ -2,371 +2,272 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PlantBoy</title>
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#8fcf3c">
+<meta name="theme-color" content="#5f8f3a">
 <meta name="apple-mobile-web-app-title" content="PlantBoy">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="A pocket plant collector. Scan real plants, fill your PlantDex and help Professor Fern.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;700&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday + cozy game: a field guide you fill by catching, island-life pace
-   IDEA a pocket dex: green shell, numbered slots, missing plants wait as dark silhouettes
-   PICTURE the live viewfinder with a "hold still" ring that locks on; your pixel sprites everywhere else
-   COLOUR leaf green shell, white/near-black panels, pollen yellow accent, petal pink for catches
-   TYPE see the PLANTBOY THEME block: Press Start 2P + Pixelify Sans
-   LAYOUT top bar with seeds; tabs Scan / Dex / Herbarium / Goals; detail sheet slides over */
-:root{color-scheme:light dark;--shell:#1f7a3f;--shell2:#155c2e;--bg:light-dark(#f4f8f1,#0d1a12);--panel:light-dark(#ffffff,#16261b);--ink:light-dark(#10201a,#e7f2ea);--mute:light-dark(#5b6d62,#9bb3a3);--line:light-dark(#d9e4dc,#2a3d30);--pollen:#ffd23f;--petal:#ff5d8f;--c1:#7cc48f;--c2:#4aa3df;--c3:#b26cf0;--c4:#ffb020}
+/* VOICE: cozy pocket handheld for slow walks outside, same family as Baba's Kitchen
+   IDEA: a leaf-green console on a garden-trellis weave, with a plant-card rolodex under the screen
+   PICTURE: the 4:3 pixel screen: camera, your plant sprites, or Professor Fern
+   COLOUR and TYPE: sage weave ground, green shell, paper cards; Press Start 2P titles, VT323 text
+   LAYOUT: one centred console: screen, paper card with Back/More pages, MENU + big A button; no scrolling inside */
+:root{color-scheme:light dark;--bg:light-dark(#dfe7c4,#1b2316);--weave:light-dark(#d1dcae,#232d1c);--ink:light-dark(#2f3a22,#e8f0d4);
+ --sh:#5f8f3a;--shD:#456b28;--shL:#84b35a;--bz:#2c3326;--paper:#fbf6e4;--line:#ece3c4;--pink:#c4466f;--gold:#e2ac46;--dk:#2f3a22}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pixelify Sans",system-ui,sans-serif;overflow-x:clip}
-body{background-image:radial-gradient(color-mix(in srgb,var(--shell) 12%,transparent) 2px,transparent 2.5px);background-size:22px 22px}
-h1,h2,h3,.num{font-family:"Press Start 2P",monospace;font-weight:700;letter-spacing:0;line-height:1.05}
-button,input,select{font:inherit;font-size:16px}
-button{min-height:46px;border-radius:16px;border:0;padding:0 18px;cursor:pointer;font-weight:800;font-family:"Press Start 2P",monospace;font-size:17px;box-shadow:0 4px 0 rgb(0 0 0/.22);transition:transform .08s,box-shadow .08s}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 rgb(0 0 0/.22)}
-button:disabled{opacity:.5;transform:none}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pollen);outline-offset:2px}
-.btn{background:var(--shell);color:#fff}.btn2{background:var(--panel);color:var(--ink);border:1.5px solid var(--line)}.btn3{background:var(--pollen);color:#1b1400}
-.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
-.hide{display:none!important}.mute{color:var(--mute);font-size:14px}
-.sprite{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;object-fit:contain}.locked{filter:brightness(0) opacity(.3)}
-.stars{color:var(--c4);white-space:nowrap;letter-spacing:1px}
+body{margin:0;color:var(--ink);font:22px/1.3 'VT323',monospace;overflow-x:clip;min-height:100vh;
+ background:repeating-linear-gradient(45deg,transparent 0 10px,var(--weave) 10px 12px),repeating-linear-gradient(-45deg,transparent 0 10px,var(--weave) 10px 12px) var(--bg);-webkit-font-smoothing:none}
+button,input,select,textarea{font:inherit}
+button{font-family:'Press Start 2P',monospace;color:var(--dk);cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px dashed var(--dk);outline-offset:3px}
+.hide{display:none!important}
+.sprite{image-rendering:pixelated;image-rendering:crisp-edges}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-<style>
-/* PLANTBOY THEME
-   IDEA an original late-90s colour handheld: see-through candy shell, dark bezel, a bright LCD the game lives on
-   PICTURE the console itself: shell, screen, D-pad, A/B, start/select; the app plays inside the screen
-   COLOUR shell picks (kiwi default), bezel charcoal, LCD fixed light palette, forest green UI, pollen yellow accent
-   TYPE Press Start 2P (labels, titles) + Pixelify Sans (body)
-   LAYOUT phone: shell fills the screen, controls under the LCD; desktop: console centred, 460px wide */
-:root{--shellc:#8fcf3c;--shelld:#5e9a1e;--bezel:#2b2d33;--lcd:#f4fbe8;--ink2:#0f2a14;--ui:#2f7a3a;--ui2:#1d5226;color-scheme:light}
-html,body{height:100%}
-body{background:radial-gradient(circle at 30% 20%,#3a3f4a,#15171c);font-family:"Pixelify Sans",system-ui,sans-serif;display:flex;justify-content:center;align-items:center;overflow:hidden}
-body{background-image:radial-gradient(circle at 30% 20%,#3a3f4a,#15171c)}
-.shell{position:relative;display:flex;flex-direction:column;width:100%;height:100%;max-width:460px;max-height:940px;padding:max(10px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:linear-gradient(160deg,color-mix(in srgb,var(--shellc) 92%,#fff),var(--shellc) 45%,var(--shelld));box-shadow:inset 0 0 0 3px rgb(255 255 255/.35),inset -8px -10px 0 rgb(0 0 0/.12)}
-@media(min-width:520px){.shell{border-radius:22px 22px 70px 22px;height:min(100svh - 32px,940px)}}
-.shell::before{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(135deg,rgb(255 255 255/.06) 0 6px,transparent 6px 14px);pointer-events:none}
-.ledrow{display:flex;align-items:center;gap:8px;font:8px "Press Start 2P",monospace;color:rgb(0 0 0/.55);padding:0 6px 6px}
-.led{width:8px;height:8px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 6px #ff3b3b}
-.bezel{flex:1;min-height:0;background:var(--bezel);border-radius:12px 12px 36px 12px;padding:14px 14px 10px;box-shadow:inset 0 3px 0 rgb(255 255 255/.08)}
-.screen{position:relative;height:calc(100% - 18px);overflow:hidden;background:var(--lcd);border:3px solid #111;image-rendering:pixelated}
-.scr{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
-.bezelcap{font:7px "Press Start 2P",monospace;color:#9aa0aa;text-align:center;margin-top:6px;letter-spacing:.1em}
-.brand{font:16px/1 "Press Start 2P",monospace;color:#1d2a8a;text-shadow:2px 2px 0 rgb(255 255 255/.5);margin:12px 4px 4px;letter-spacing:.04em}
-.brand i{font-style:normal;color:#c2185b}
-.pad{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:8px 6px 2px}
-.dpad{display:grid;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(3,38px)}
-.dpad button{min-height:0;padding:0;border-radius:4px;background:#24262b;color:#5d626b;box-shadow:0 3px 0 #000;font-size:12px}
-.dpad .u{grid-area:1/2}.dpad .l{grid-area:2/1}.dpad .r{grid-area:2/3}.dpad .d{grid-area:3/2}.dpad span{grid-area:2/2;background:#24262b}
-.ab{display:flex;gap:14px;transform:rotate(-22deg);justify-self:end;margin-right:6px}
-.ab button{width:54px;height:54px;min-height:0;padding:0;border-radius:50%;background:#7a1c4a;color:#f4c9dc;font:12px "Press Start 2P",monospace;box-shadow:0 4px 0 #3e0c25}
-.ab button:nth-child(2){margin-top:-22px}
-.ss{display:flex;justify-content:center;gap:22px;padding:6px 0 0}
-.ss button{min-height:0;height:14px;width:52px;padding:0;border-radius:8px;background:#4a4d55;box-shadow:0 2px 0 #222;transform:rotate(-22deg)}
-.ss label{display:flex;flex-direction:column;align-items:center;gap:6px;font:7px "Press Start 2P",monospace;color:rgb(0 0 0/.6)}
-@media(max-height:700px){.dpad{grid-template-columns:repeat(3,32px);grid-template-rows:repeat(3,32px)}.ab button{width:46px;height:46px}.brand{margin-top:8px;font-size:13px}}
-/* screen UI in pixel style */
-.scr{--bg:var(--lcd);--panel:#fffff6;--ink:var(--ink2);--mute:#4d6b52;--line:#b9cfa8;--shell:var(--ui);--shell2:var(--ui2);color:var(--ink);background:var(--lcd)}
-.scr h1,.scr h2,.scr h3,.scr .num,.pill,.tabs button,.bounty b,.toast b,.who,.sheet h2{font-family:"Press Start 2P",monospace;letter-spacing:0;line-height:1.3}
-.scr h2,.sheet h2{font-size:15px!important;line-height:1.35!important}.scr h3,.sheet h3{font-size:12px!important}.scr .num,.sheet .num{font-size:10px}
-header{border-radius:0!important;box-shadow:0 4px 0 var(--ui2)!important;padding-top:0!important}
-header h1{font-size:13px!important}.lens{width:20px!important;height:20px!important;border-width:2px!important}
-.pill{font-size:10px!important;padding:6px 8px!important;border-radius:0!important}
-.wrap{padding:0 12px!important}
-.tabs{gap:6px!important}
-.tabs button{font-size:10px!important;padding:0 8px!important;min-height:32px!important;border-radius:0!important;box-shadow:0 3px 0 #000!important}
-.gear{font-size:10px!important;min-height:32px!important;border-radius:0!important;font-family:"Press Start 2P",monospace!important}
-.screen button,.scene button{border-radius:0;font-family:"Press Start 2P",monospace;font-size:10px;line-height:1.4;box-shadow:0 4px 0 #0b200e;border:2px solid #0b200e}
-.btn2{background:#fffff6}
-.panel,.card,.prof,.bounty,.case,.chips button,.toast,.goal,.sheet>div,.fact{border-radius:0!important}
-.panel,.card,.prof{border:3px solid #0b200e!important;box-shadow:4px 4px 0 #0b200e!important}
-.card:hover{transform:translate(-2px,-2px)!important}
-.card .art{border-bottom:3px solid #0b200e}
-.card b{font-size:13px}
-.bounty{border:3px solid #0b200e;box-shadow:4px 4px 0 #0b200e!important;margin-top:12px!important;padding:10px 12px!important}
-.bounty b{font-size:10px!important}
-.chips button{font-size:10px!important;min-height:32px!important;padding:0 10px!important;box-shadow:0 3px 0 #0b200e!important}
-.finder{border-radius:0!important;border:6px solid #0b200e!important;box-shadow:none!important;max-height:52vh!important}
-.status{border-radius:0!important;font-size:14px}
-.meter,.meter span{border-radius:0!important}
-.tag{border-radius:0!important;font-size:11px}
-.toast{position:absolute!important;bottom:12px!important;border:3px solid #0b200e!important;box-shadow:4px 4px 0 #0b200e!important;width:calc(100% - 24px)!important}
-.toast b{font-size:10px!important}
-.sheet{position:absolute!important}
-.scene{position:fixed!important;inset:0;z-index:50}
-.scene .dbox{max-width:760px!important;margin:0 auto calc(14px + env(safe-area-inset-bottom))!important;width:calc(100% - 24px)!important}
-.scene #fernImg{width:min(480px,94%)}
-.scene.leaving{animation:fadeOut .35s ease-in forwards}
-@keyframes fadeOut{to{opacity:0}}
-body.story .shell{animation:shellOut .45s ease-in forwards;pointer-events:none}
-.shell.back{animation:shellIn .45s cubic-bezier(.2,1.4,.4,1)}
-@keyframes shellOut{to{transform:scale(.8) translateY(30px);opacity:0}}
-@keyframes shellIn{from{transform:scale(.8) translateY(30px);opacity:0}}
-.sheet>div{width:100%!important;border-left:3px solid #0b200e}
-.hero{border-bottom:3px solid #0b200e}
-.dbox{border-radius:0!important;border:4px double #0b200e!important;box-shadow:none!important;margin:0 8px 10px!important;width:calc(100% - 16px)!important;padding:18px 14px 24px!important;min-height:110px!important}
-.who{border-radius:0!important;font-size:9px!important;top:-14px!important}
-#line{font-family:"Pixelify Sans",sans-serif;font-size:17px!important;font-weight:500!important}
-.bubble{border-radius:0!important;border-width:3px!important}
-.cal span{border-radius:0!important}
-.field input,.field select,.search input,textarea,#nameForm input{border-radius:0!important;border:2px solid #0b200e!important}
-.scr .mute{font-size:14px}
-@media (prefers-reduced-motion:reduce){.shell::before{display:none}}
 </style>
 </head>
 <body>
-<div class="shell" id="shell">
-<div class="ledrow"><span class="led" aria-hidden="true"></span>POWER</div>
-<div class="bezel"><div class="screen" id="screen"><div class="scr" id="scr">
 
 <style>
-header{background:var(--shell);color:#fff;padding-top:env(safe-area-inset-top);border-radius:0 0 28px 28px;box-shadow:0 6px 0 var(--shell2)}
-.bar{display:flex;align-items:center;gap:10px;padding-block:12px;flex-wrap:wrap}
-.lens{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#bff3ff,#2aa7d8 45%,#0b4f6c);border:3px solid #fff;flex:none}
-header h1{font-size:24px;margin:0;flex:1}
-.pill{font-family:"Press Start 2P",monospace;font-weight:600;font-size:15px;background:var(--shell2);padding:7px 12px;border-radius:99px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
-.tabs{display:flex;gap:4px;padding-bottom:0;overflow-x:auto}
-.tabs{padding-bottom:12px!important}.tabs button{background:var(--shell2);color:#d7f0de;border-radius:99px;flex:none;box-shadow:0 3px 0 rgb(0 0 0/.25)}
-.tabs button[aria-selected=true]{background:var(--pollen);color:#1b1400}
-.gear{background:var(--shell2);color:#fff;padding:0 12px}
+.wrap{max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 36px max(12px,env(safe-area-inset-left))}
+.gb,#stage{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+h1{font:18px/1.4 'Press Start 2P',monospace;margin:4px 0 2px;text-align:center;text-shadow:3px 3px 0 light-dark(#c3d19a,#0d120a)}
+.sub{text-align:center;margin:0 auto 12px;max-width:34ch;font-size:20px}
+@media not ((orientation:landscape) and (min-width:700px)){
+ .sub{display:none}h1{font-size:14px;margin:0 0 8px}
+ .gb{padding:12px 12px 12px}.bezel{padding:8px 10px 10px}.bezel p.lbl{margin-bottom:6px}
+ .scr{width:min(100%,calc((100svh - 500px)*4/3));min-width:200px;margin:0 auto}
+}
+@media not ((orientation:landscape) and (min-width:700px)) and (max-height:720px){h1{display:none}.scr{width:min(100%,calc((100svh - 480px)*4/3))}
+}
+@media not ((orientation:landscape) and (min-width:700px)) and (max-height:900px){.grill{display:none}}
+.gb{background:var(--sh);border-radius:24px 24px 64px 24px;padding:14px 14px 18px;box-shadow:inset -6px -8px 0 var(--shD),inset 5px 5px 0 var(--shL),0 10px 0 rgba(20,30,10,.3)}
+.bezel{background:var(--bz);border-radius:10px 10px 32px 10px;padding:10px 12px 14px;box-shadow:inset 0 3px 0 #1a1f15}
+.bezel p.lbl{margin:0 0 8px;font:9px 'Press Start 2P',monospace;color:#c9d8a6}
+.bezel p.lbl i{font-style:normal;color:#f28bb0}
 </style>
-<header>
-  <div class="wrap bar">
-    <div class="lens" aria-hidden="true"></div>
-    <h1>PlantBoy</h1>
-    <span class="pill" id="seedPill"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><ellipse cx="7" cy="8" rx="4" ry="5.5" fill="#ffd23f"/><path d="M7 3C7 1 9 0 11 1" stroke="#7cc48f" stroke-width="2" fill="none"/></svg><span id="seeds">0</span></span>
-    <span class="pill" id="count">0/66</span>
-    <button class="gear" id="openSettings">Settings</button>
-  </div>
-  <div class="wrap tabs" role="tablist">
-    <button role="tab" data-tab="Scan" aria-selected="true">Scan</button>
-    <button role="tab" data-tab="Dex" aria-selected="false">Dex</button>
-    <button role="tab" data-tab="Herb" aria-selected="false">Herbarium</button>
-    <button role="tab" data-tab="Goals" aria-selected="false">Goals</button>
-  </div>
-</header>
+<div class="wrap" id="wrap">
+  <h1>PlantBoy</h1>
+  <p class="sub">Scan real plants, fill your PlantDex and help Professor Fern.</p>
+  <div class="gb" id="gb">
+    <div class="bezel">
+      <p class="lbl">PLANT DEX &#9656; <i>COLOR</i></p>
 
 <style>
-.bounty{box-shadow:0 5px 0 #d6a800;cursor:pointer;display:flex;gap:14px;align-items:center;background:var(--pollen);color:#1b1400;border-radius:18px;padding:12px 16px;margin-top:18px}
-.bounty img{width:64px;height:64px;flex:none}
-.bounty b{font-family:"Press Start 2P",monospace;font-size:18px;display:block}
-.bounty img{animation:bob 2.4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-5px) rotate(-4deg)}}
-.scan{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;padding-block:18px 40px}
-@media(max-width:760px){.scan{grid-template-columns:minmax(0,1fr)}}
-.finder{position:relative;aspect-ratio:3/4;max-height:68svh;width:100%;background:#08130c;border-radius:30px;overflow:hidden;border:10px solid var(--shell);box-shadow:0 7px 0 var(--shell2),inset 0 0 0 3px rgb(0 0 0/.3)}
-.finder video,.finder img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.idle{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#cfe8d6;padding:24px}
-.idle svg{width:min(55%,200px)}
-.ring{position:absolute;left:50%;top:50%;width:150px;height:150px;transform:translate(-50%,-50%);pointer-events:none}
-.ring circle{fill:none;stroke-width:6}
-.status{position:absolute;left:12px;right:12px;bottom:12px;background:rgb(0 0 0/.62);color:#fff;border-radius:12px;padding:10px 14px;font-weight:500}
-.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.ctrls select{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px}
-.panel{background:var(--panel);border:3px solid var(--line);border-radius:24px;padding:18px}
-.panel h2{font-size:22px;margin:0 0 4px}
-.cand{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-.cand img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--line)}
-.cand b{display:block}.cand i{color:var(--mute);font-size:14px}
-.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-top:4px;background:var(--line)}
-.meter{height:8px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}.meter span{display:block;height:100%;background:var(--shell)}
-.catch{background:var(--petal);color:#fff}
-.search{display:flex;gap:8px;margin-top:14px}
-.search input{flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--panel);color:var(--ink);border:3px solid var(--petal);border-radius:20px;padding:14px 18px;display:flex;gap:12px;align-items:center;z-index:20;width:min(440px,calc(100% - 32px));box-shadow:0 8px 24px rgb(0 0 0/.25);animation:pop .35s ease-out}
-.toast img{width:64px;height:64px;flex:none;animation:spin .6s ease-out}.toast b{font-family:"Press Start 2P",monospace;font-size:20px;display:block}
-@keyframes spin{from{transform:scale(.2) rotate(-200deg)}}
-@keyframes pop{0%{transform:translate(-50%,60px) scale(.7);opacity:0}60%{transform:translate(-50%,-8px) scale(1.05);opacity:1}100%{transform:translate(-50%,0)}}
+.scr{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:3px;background:#eef6d8;color:#22301a;touch-action:pan-y}
+.scr>*{position:absolute;inset:0}
+.scr video,.scr #still{width:100%;height:100%;object-fit:cover}
+.lay{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}
+#vIdle{background:#1d2a17;color:#cfe8b8;font-size:20px;gap:6px}
+#vIdle svg{width:34%}
+.ring{left:50%;top:50%;width:38%;height:auto;inset:auto;transform:translate(-50%,-50%);aspect-ratio:1}
+.ring circle{fill:none;stroke-width:7}
+#sStatus{inset:auto 0 0 0;background:rgb(0 0 0/.62);color:#fff;font-size:19px;padding:4px 8px;line-height:1.15}
+#vPlant{background:var(--tint,#e4efcc);background-image:linear-gradient(rgb(0 0 0/.05) 1px,transparent 1px),linear-gradient(90deg,rgb(0 0 0/.05) 1px,transparent 1px);background-size:8px 8px}
+#vPlant .big{width:50%;aspect-ratio:1;height:auto}
+#vPlant .locked{filter:brightness(0) opacity(.32)}
+.badge{position:absolute;left:8px;top:6px;font:10px 'Press Start 2P',monospace;background:var(--paper);border:2px solid var(--dk);padding:4px 6px}
+.badge2{left:auto;right:8px}
+.stars{color:#c98a12;letter-spacing:1px}
+#vPlant .polar{position:absolute;right:8px;bottom:8px;width:24%;aspect-ratio:1;object-fit:cover;border:4px solid #fff;box-shadow:2px 2px 0 var(--dk);transform:rotate(4deg)}
+#vFern{background:#cfe9f0}
+#vFern svg{position:absolute;inset:0;width:100%;height:100%}
+#vFern img{position:absolute;left:50%;bottom:2%;width:74%;height:auto;transform:translateX(-50%);inset:auto auto 2% 50%}
+#vInfo{background:#1d2a17;color:#e8f4cf;gap:4px}
+#vInfo .h{font:clamp(14px,4.6vw,22px)/1.4 'Press Start 2P',monospace;color:#f4d35e;text-shadow:3px 3px 0 #0c1209}
+#vInfo .n{font:clamp(22px,8vw,40px)/1.2 'Press Start 2P',monospace}
+#vInfo .s{font-size:21px;color:#b9d49a}
+#vInfo img{width:22%;height:auto}
+.tst{position:absolute;inset:6px 6px auto 6px;display:flex;gap:8px;align-items:center;background:var(--paper);color:var(--dk);border:3px solid var(--dk);box-shadow:3px 3px 0 var(--dk);padding:4px 8px;font-size:19px;line-height:1.1;animation:drop .3s ease-out;z-index:5}
+.tst img{width:32px;height:32px;flex:none}.tst b{font:9px/1.4 'Press Start 2P',monospace;display:block}
+@keyframes drop{from{transform:translateY(-120%)}}
 </style>
-<main id="viewScan" class="wrap">
-  <div class="bounty" id="bounty"></div>
-  <div class="scan">
-  <section>
-    <div class="finder">
-      <div class="idle" id="idle"><div>
-        <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 110V50" stroke="#3fb36a" stroke-width="5"/><g fill="#3fb36a"><ellipse cx="42" cy="72" rx="20" ry="9" transform="rotate(-30 42 72)"/><ellipse cx="78" cy="80" rx="20" ry="9" transform="rotate(30 78 80)"/></g><g fill="#ff5d8f"><circle cx="60" cy="28" r="11"/><circle cx="76" cy="38" r="11"/><circle cx="44" cy="38" r="11"/><circle cx="50" cy="55" r="11"/><circle cx="70" cy="55" r="11"/></g><circle cx="60" cy="43" r="9" fill="#ffd23f"/></svg>
-        <p>Point at a plant for live ID,<br>or snap a photo.</p></div></div>
-      <video id="video" playsinline muted class="hide"></video>
-      <img id="still" alt="Your photo" class="hide">
-      <svg class="ring hide" id="ring" viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="68" stroke="rgb(255 255 255/.25)"/><circle id="ringArc" cx="75" cy="75" r="68" stroke="#ffd23f" stroke-dasharray="427" stroke-dashoffset="427" transform="rotate(-90 75 75)" stroke-linecap="round"/></svg>
-      <div class="status hide" id="status"></div>
+      <div class="scr sprite" id="scr" aria-label="Game screen">
+        <div class="lay" id="vIdle">
+          <svg viewBox="0 0 120 120" aria-hidden="true" shape-rendering="crispEdges"><rect x="56" y="50" width="8" height="60" fill="#3fb36a"/><rect x="30" y="72" width="26" height="10" fill="#3fb36a"/><rect x="64" y="82" width="26" height="10" fill="#3fb36a"/><g fill="#ff5d8f"><rect x="50" y="14" width="20" height="18"/><rect x="72" y="30" width="18" height="18"/><rect x="30" y="30" width="18" height="18"/><rect x="40" y="48" width="16" height="10"/><rect x="64" y="48" width="16" height="10"/></g><rect x="50" y="32" width="20" height="18" fill="#ffd23f"/></svg>
+          <div>Point at a plant,<br>then press A.</div>
+        </div>
+        <video id="video" playsinline muted class="hide"></video>
+        <img id="still" alt="Your photo" class="hide">
+        <svg class="ring hide" id="ring" viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="68" stroke="rgb(255 255 255/.3)"/><circle id="ringArc" cx="75" cy="75" r="68" stroke="#ffd23f" stroke-dasharray="427" stroke-dashoffset="427" transform="rotate(-90 75 75)"/></svg>
+        <div id="sStatus" class="hide" aria-live="polite"></div>
+        <div class="lay hide" id="vPlant"></div>
+        <div class="hide" id="vFern">
+          <svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true" shape-rendering="crispEdges"><rect width="160" height="120" fill="#cfe9f0"/><g fill="#9cc3a6"><rect x="0" y="40" width="160" height="3"/><rect x="38" y="0" width="3" height="96"/><rect x="80" y="0" width="3" height="96"/><rect x="122" y="0" width="3" height="96"/></g><rect y="92" width="160" height="28" fill="#8a6a4a"/><rect y="92" width="160" height="4" fill="#6f5238"/><rect x="8" y="74" width="18" height="18" fill="#c8683e"/><rect x="6" y="58" width="22" height="16" fill="#3f9a5a"/><rect x="10" y="60" width="4" height="4" fill="#ff7aa2"/><rect x="134" y="76" width="18" height="16" fill="#c8683e"/><rect x="138" y="50" width="10" height="26" fill="#4aa36a"/><rect x="146" y="48" width="5" height="5" fill="#fff"/></svg>
+          <img id="fernMini" data-fern alt="Professor Fern">
+        </div>
+        <div class="lay hide" id="vInfo"></div>
+        <div id="tstHost"></div>
+      </div>
     </div>
-    <div class="ctrls">
-      <button class="btn" id="liveBtn">Start live ID</button>
-      <button class="btn2" id="snapBtn" disabled>Snap now</button>
-      <label class="btn btn3" style="display:inline-flex;align-items:center;border-radius:12px;padding:0 16px;font-weight:700;cursor:pointer">Photo<input id="file" type="file" accept="image/*" capture="environment" class="hide"></label>
-      <select id="organ" aria-label="Plant part"><option value="auto">Part: auto</option><option value="flower">Flower</option><option value="leaf">Leaf</option><option value="fruit">Fruit</option><option value="bark">Bark</option></select>
+
+<style>
+#msg{position:relative;margin-top:12px;background:var(--paper) repeating-linear-gradient(var(--paper) 0 25px,var(--line) 25px 26px);color:var(--dk);border:3px solid var(--dk);box-shadow:4px 4px 0 var(--dk);padding:10px 12px 10px;font:21px/1.25 'VT323',monospace}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.nav button{width:48px;height:42px;font-size:12px;flex:none}
+.nav span{font-size:20px;opacity:.8;text-align:center}
+.chip{border:3px solid var(--dk);box-shadow:3px 3px 0 var(--dk);background:var(--gold)}
+.chip:active,.pbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--dk)}
+.rc{height:var(--rch,212px);overflow:hidden;border-top:3px solid var(--pink);padding-top:10px;transform-origin:50% 0}
+.rc.flip{animation:flip .3s ease-out}@keyframes flip{from{transform:perspective(500px) rotateX(-70deg);opacity:.3}}
+.rc.slide{animation:slide .2s ease-out}@keyframes slide{from{transform:translateX(14px);opacity:0}}
+.rc h2{font:13px/1.6 'Press Start 2P',monospace;margin:0 0 6px}
+.rc h3{font:11px/1.6 'Press Start 2P',monospace;margin:0 0 6px;color:var(--pink)}
+.rc p{margin:0 0 6px}.rc .k{opacity:.72;font-size:19px}
+.rc em{font:9px 'Press Start 2P',monospace;background:var(--dk);color:var(--paper);padding:3px 5px;white-space:nowrap;vertical-align:middle;font-style:normal}
+.rc em.g{background:#4f7a2c}.rc em.p{background:var(--pink)}.rc em.o{background:#c46a1a}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pbtn{min-height:42px;padding:0 10px;font-size:10px;background:var(--paper);border:3px solid var(--dk);box-shadow:3px 3px 0 var(--dk)}
+.pbtn.go{background:#6f9446;color:var(--paper)}.pbtn.gold{background:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid2 .pbtn{width:100%}
+.cal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;margin:4px 0 6px}
+.cal span{font-size:16px;text-align:center;background:var(--line);padding:2px 0}
+.cal span.on{background:#6f9446;color:var(--paper)}.cal span.now{outline:2px solid var(--pink);outline-offset:-2px}
+.meter{height:10px;background:var(--line);border:2px solid var(--dk);margin:2px 0 6px}.meter i{display:block;height:100%;background:#6f9446}
+.gl{display:grid;grid-template-columns:1fr auto;column-gap:8px;font-size:19px;line-height:1.1}
+.gl b{font-weight:normal}.gl .meter{grid-column:1/-1}.gl .ok{color:#4f7a2c}
+input.t,select.t,textarea.t{width:100%;min-height:40px;border:3px solid var(--dk);background:#fff;color:var(--dk);padding:2px 8px;font-size:20px;border-radius:0}
+textarea.t{min-height:54px;height:54px;font-size:15px;resize:none}
+label.f{display:block;font-size:19px;margin:0 0 6px}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0}
+.pager button{min-width:82px;height:40px;font-size:10px;background:var(--paper);border:3px solid var(--dk)}
+.pager button:disabled{opacity:.3;cursor:default}
+.dots{font-size:17px;letter-spacing:3px;color:var(--pink);text-align:center}
+.act{height:52px}.act>*{margin-top:8px!important}
+.cand img{width:48px;height:48px;float:right;margin-left:6px}
+.links a{color:#2f6a2a}
+</style>
+    <div id="msg" class="card" aria-live="polite"></div>
+
+<style>
+.ctl{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:0 6px}
+#menu{font-size:12px;color:#e8f4cf;background:#34511f;border:0;border-radius:24px;padding:14px 18px;min-height:48px;box-shadow:0 4px 0 #1f3212}
+#menu:active{transform:translateY(3px);box-shadow:0 1px 0 #1f3212}
+#a{width:72px;height:72px;border-radius:50%;background:var(--gold);border:0;font-size:22px;box-shadow:inset -5px -7px 0 #b5812a,0 6px 0 #2f4a1c}
+#a:active,#a.on{transform:translateY(4px);box-shadow:inset -5px -7px 0 #b5812a,0 2px 0 #2f4a1c}
+#a small{display:block;font-size:7px;margin-top:4px;opacity:.75}
+.grill{display:flex;gap:6px;justify-content:flex-end;margin-top:10px;padding-right:10px}
+.grill i{width:5px;height:30px;border-radius:3px;background:var(--shD);transform:rotate(-28deg)}
+.how{margin-top:20px;background:light-dark(#fbf6e4,#2c3326);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 12px;font-size:20px}
+.how b{font:10px/1.8 'Press Start 2P',monospace;display:block;margin-bottom:2px}
+.how .kb{display:none}@media (hover:hover) and (pointer:fine){.how .kb{display:inline}}
+.credit{font:9px/1.6 'Press Start 2P',monospace;text-align:center;opacity:.7;margin-top:14px}
+@media (orientation:landscape) and (min-width:700px){
+ :root{--side:clamp(300px,32vw,400px);--sw:min(calc((100dvh - 60px)*4/3),calc(100vw - var(--side) - 110px),960px)}
+ .wrap{max-width:none;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px}
+ h1,.sub,.how,.credit{display:none}
+ .gb{display:grid;grid-template-columns:auto var(--side);grid-template-rows:minmax(0,1fr) auto auto;gap:10px 16px;padding:14px;border-radius:24px 64px 24px 24px}
+ .bezel{grid-row:1/4;align-self:center;border-radius:10px 10px 10px 32px}
+ .scr{width:var(--sw)}
+ #msg{margin:0;grid-column:2;grid-row:1}
+ .ctl{grid-column:2;grid-row:2;margin:0}.grill{grid-column:2;grid-row:3;margin:0}
+ #a{width:72px;height:72px}
+}
+</style>
+    <div class="ctl">
+      <button id="menu" type="button">MENU</button>
+      <button id="a" type="button" aria-label="A button">A</button>
     </div>
-  </section>
-  <section class="panel">
-    <h2>What is it?</h2>
-    <p class="mute" id="resHint">Matches show here. Tap Catch on the right one.</p>
-    <div id="cands"></div>
-    <form class="search" id="searchForm"><input id="q" placeholder="Or search by name" aria-label="Search plants by name"><button class="btn2">Find</button></form>
-    <p class="mute" style="margin-top:14px">Plant ID by the Pl@ntNet API (my.plantnet.org). Species data from GBIF and USDA PLANTS.</p>
-  </section>
+    <div class="grill" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   </div>
-</main>
+  <p class="how"><b>How to play</b> Press MENU to pick Scan, PlantDex, Herbarium, Goals or Settings. Flip plant cards with &#9664; &#9654; or a swipe on the screen. Use Back and More to turn a card's pages. A does the main thing on each screen: scan, catch, donate.<span class="kb"> On a computer: &#8592; &#8594; flip cards, &#8593; &#8595; turn pages, Space or Enter is A, Esc is MENU.</span></p>
+  <p class="credit">Developed by Madot G.</p>
+</div>
 
 <style>
-.dexTop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:20px}
-.dexTop h2{font-size:clamp(26px,4vw,36px);margin:0;flex:1}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chips button{min-height:38px;border-radius:99px;background:var(--panel);color:var(--ink);border:1.5px solid var(--line);font-weight:500;padding:0 14px}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;padding-block:16px 40px}
-.card{background:var(--panel);border:3px solid var(--line);border-radius:22px;box-shadow:0 5px 0 var(--line);transition:transform .15s;overflow:hidden;text-align:left;padding:0;color:var(--ink);font-weight:400;position:relative}
-.card .art{aspect-ratio:1;display:grid;place-items:center;background:color-mix(in srgb,var(--rc) 18%,var(--panel))}
-.card .art img{width:96px;height:96px}
-.card:hover{transform:translateY(-3px) rotate(-1deg)}
-.card div.t{padding:8px 12px 12px}
-.card .num{font-size:12px;color:var(--mute)}
-.card b{display:block;font-size:15px;line-height:1.25;margin-top:2px}
-.ribbon{position:absolute;top:8px;left:8px;font-size:11px;font-weight:700;background:var(--petal);color:#fff;border-radius:6px;padding:2px 6px}
-.empty{grid-column:1/-1;text-align:center;padding:40px 16px;color:var(--mute)}
-h3.sec{font-size:18px;margin:8px 0 0}
-</style>
-<main id="viewDex" class="wrap hide">
-  <div class="dexTop">
-    <h2>Dex</h2>
-    <div class="chips" id="filters">
-      <button data-f="all" aria-pressed="true">All</button><button data-f="now" aria-pressed="false">Around now</button><button data-f="leaving" aria-pressed="false">Leaving soon</button><button data-f="flower" aria-pressed="false">Flowers</button><button data-f="food" aria-pressed="false">Food</button><button data-f="missing" aria-pressed="false">Missing</button>
-    </div>
-  </div>
-  <div class="grid" id="grid"></div>
-  <h3 class="sec">Wild finds</h3><p class="mute">Plants you caught that are not in the dex roster yet.</p>
-  <div class="grid" id="wild"></div>
-</main>
-
-<style>
-.museum{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:start;padding-block:20px 40px}
-@media(max-width:700px){.museum{grid-template-columns:minmax(0,1fr)}}
-.prof{background:var(--panel);border:3px solid var(--line);border-radius:24px;box-shadow:0 5px 0 var(--line);padding:16px;text-align:center}
-.fernPic{width:200px;max-width:100%;height:auto}
-.bubble{background:var(--bg);border:3px solid var(--ink);border-radius:20px;min-height:90px;font-weight:600;padding:12px;text-align:left;margin-top:8px;font-size:15px}
-.wing{margin-bottom:18px}.wing h3{font-size:16px;margin:0 0 8px}
-.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
-.case{aspect-ratio:1;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;background:var(--panel);padding:4px}
-.case.on{border:2px solid var(--shell)}.case img{width:64px;height:64px}
-.goal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-top:1px solid var(--line)}
-.goal b{font-size:16px}.goal .meter{grid-column:1/-1}.goal .rw{font-weight:700;white-space:nowrap}
-.done{color:var(--shell)}
-</style>
-<main id="viewHerb" class="wrap hide">
-  <div class="museum">
-    <aside class="prof">
-      <img class="fernPic" data-fern="neutral" src="sprites/fern/fern-happy-1.png" alt="Professor Fern">
-      <h3 style="margin:4px 0">Professor Fern</h3>
-      <p class="mute" style="margin:0">Herbarium curator. Slow, but thorough.</p>
-      <div class="bubble" id="profSays">Bring me plants you have caught and I will press them for the collection.</div>
-      <div class="ctrls" style="justify-content:center"><button class="btn" id="donateBtn">Donate a plant</button></div>
-    </aside>
-    <section id="wings"></section>
-  </div>
-</main>
-
-<main id="viewGoals" class="wrap hide" style="padding-block:20px 40px">
-  <h2 style="font-size:clamp(26px,4vw,36px);margin:0">Goals</h2>
-  <p class="mute">Finish a goal to earn bonus seeds.</p>
-  <div id="goals"></div>
-</main>
-
-</div><!-- /scr -->
-<style>
-.sheet{position:fixed;inset:0;background:rgb(0 0 0/.5);display:flex;justify-content:flex-end;z-index:9}
-.sheet>div{background:var(--bg);width:min(560px,100%);height:100%;overflow-y:auto;padding-bottom:40px}
-.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:color-mix(in srgb,var(--rc) 25%,var(--bg))}
-.hero>*{aspect-ratio:1;width:100%;object-fit:cover}.hero .sprite{width:192px;height:192px;aspect-ratio:auto;place-self:center}
-.hero.solo{grid-template-columns:minmax(0,1fr);min-height:220px}.hero.solo>:not(.sprite){aspect-ratio:16/10}
-.hero>.close{aspect-ratio:auto;width:auto}
-.close{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;background:rgb(0 0 0/.55);color:#fff}
-.body{padding:18px 20px}
-.body h2{font-size:30px;margin:4px 0}
-.cal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:14px 0 4px}
-.cal span{font-size:11px;text-align:center;padding:6px 0;border-radius:6px;background:var(--line);color:var(--mute)}
-.cal span.on{background:var(--shell);color:#fff}.cal span.now{outline:2px solid var(--petal)}
-.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:16px 0}
-.facts dt{color:var(--mute)}.facts dd{margin:0}
-.fact{background:var(--panel);border-left:4px solid var(--pollen);padding:12px 14px;border-radius:0 12px 12px 0}
-.refs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
-.refs img{width:120px;height:120px;object-fit:cover;border-radius:12px;flex:none;scroll-snap-align:start}
-.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}.links a{color:var(--shell);font-weight:700}
-textarea{width:100%;min-height:120px;font:14px monospace;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:10px}
-.field{display:block;margin:12px 0}.field input,.field select{width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px;margin-top:4px}
-.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px}
-</style>
-<style>
-.scene{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#0d1a12;animation:fade .4s ease-out}
+#stage{display:none;position:fixed;inset:0;z-index:20;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#3f5a2a 0,#141c0f 72%);color:#e8f4cf;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));animation:fade .4s ease-out}
 @keyframes fade{from{opacity:0}}
-.stage{position:relative;flex:1;min-height:200px;overflow:hidden}
-.stage>svg{position:absolute;inset:0;width:100%;height:100%}
-#fernImg{position:absolute;left:50%;bottom:6px;width:min(384px,94%);height:auto;transform:translateX(-50%)}
-#fernImg.talk{animation:talk .5s ease-in-out infinite}
-@keyframes talk{50%{transform:translate(-50%,-4px)}}
-@media(max-height:640px){#fernImg{width:min(288px,80%)}}
-.dbox{position:relative;margin:0 max(12px,env(safe-area-inset-left)) calc(14px + env(safe-area-inset-bottom));background:#fffdf5;color:#10201a;border:4px solid #10201a;border-radius:20px;box-shadow:0 6px 0 rgb(0 0 0/.45);padding:22px 20px 28px;min-height:140px;max-width:760px;width:calc(100% - 24px);align-self:center}
-.who{position:absolute;top:-18px;left:16px;background:var(--shell);color:#fff;font-family:"Press Start 2P",monospace;font-weight:700;padding:4px 14px;border-radius:99px;border:3px solid #10201a}
-#line{margin:0;font-size:18px;line-height:1.45;font-weight:700;min-height:3em}
-.more{position:absolute;right:18px;bottom:8px;font-size:18px;animation:blink 1s steps(2) infinite}
-@keyframes blink{50%{opacity:0}}
-#nameForm{display:flex;gap:8px;margin-top:12px}
-#nameForm input{flex:1;min-height:46px;border-radius:14px;border:3px solid #10201a;padding:0 12px;font-weight:700;background:#fff;color:#10201a}
-.skip{position:absolute;top:10px;right:10px;background:#fffff6;color:#0b200e;z-index:2}
+body.storymode #stage{display:flex;flex-direction:column}
+body.storymode .wrap{visibility:hidden}
+.stg,.stc{width:100%}
+.stg{position:relative;max-width:720px;margin:0 auto;aspect-ratio:4/3;width:min(100%,calc(52dvh*4/3));flex:none;border:4px solid #0c1209;box-shadow:0 0 0 4px #6f9446,0 18px 40px rgba(0,0,0,.5);border-radius:4px;overflow:hidden;background:#cfe9f0}
+.stg svg{position:absolute;inset:0;width:100%;height:100%}
+#fernImg{position:absolute;left:50%;bottom:3%;width:78%;height:auto;transform:translateX(-50%)}
+#fernImg.talk{animation:talk .5s ease-in-out infinite}@keyframes talk{50%{transform:translate(-50%,-3px)}}
+.stc{max-width:720px;margin:18px auto 0}
+.sbub{position:relative;background:#fffaf0;color:#24301a;border:4px solid #0c1209;box-shadow:5px 5px 0 #0c1209;border-radius:6px;padding:12px 14px 10px}
+.sbub::before{content:'';position:absolute;top:-16px;left:calc(50% - 10px);border:10px solid transparent;border-bottom:12px solid #0c1209;border-top:0}
+.sbub::after{content:'';position:absolute;top:-10px;left:calc(50% - 6px);border:6px solid transparent;border-bottom:8px solid #fffaf0;border-top:0}
+#scount{font:10px 'Press Start 2P',monospace;color:#6f9446;margin:0 0 6px}
+#stext{font:clamp(24px,4.4vw,30px)/1.2 'VT323',monospace;margin:0;min-height:3.7em}
+#nameForm{display:flex;gap:8px;margin-top:6px}
+#nameForm input{flex:1;min-height:44px;border:3px solid #0c1209;padding:0 10px;font:24px 'VT323',monospace}
+#nameForm button{background:#6f9446;color:#fffaf0;border:3px solid #0c1209;font-size:11px;padding:0 12px}
+.sctl{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+#skip{background:none;border:0;color:#c9d8a6;font-size:11px;text-decoration:underline;min-height:44px;padding:0 4px}
+#a2{width:80px;height:80px;border-radius:50%;background:var(--gold);border:0;font-size:22px;box-shadow:inset -5px -7px 0 #b5812a,0 6px 0 #0c1209}
+#a2:active{transform:translateY(4px);box-shadow:inset -5px -7px 0 #b5812a,0 2px 0 #0c1209}
+#a2.ready{animation:pulse 1.1s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.08)}}
+.scredit{font:9px/1.6 'Press Start 2P',monospace;color:#c9d8a6;text-align:center;margin:auto 0 0;padding-top:14px}
+@media (orientation:landscape) and (min-width:700px){
+ body.storymode #stage{flex-direction:row;align-items:center;justify-content:center;gap:24px}
+ .stg{flex:none;margin:0;max-height:none;width:min(720px,calc((100dvh - 40px)*4/3),calc(100vw - 440px))}
+ .stc{flex:0 1 380px;margin:0}
+ .sbub::before{top:calc(50% - 10px);left:-16px;border:10px solid transparent;border-right:12px solid #0c1209;border-left:0}
+ .sbub::after{top:calc(50% - 6px);left:-10px;border:6px solid transparent;border-right:8px solid #fffaf0;border-left:0}
+ .scredit{position:absolute;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));padding:0}
+}
 </style>
-<div class="scene hide" id="scene" role="dialog" aria-modal="true" aria-label="Story scene">
-  <div class="stage">
-    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe8f2"/><stop offset="1" stop-color="#eaf7e4"/></linearGradient></defs>
-      <rect width="400" height="300" fill="url(#sky)"/>
-      <path d="M0 300V120Q200 -10 400 120V300Z" fill="#dff3ea" opacity=".6"/>
-      <g stroke="#7fa88f" stroke-width="5" fill="none"><path d="M0 120Q200 -10 400 120"/><path d="M100 300V62M200 300V45M300 300V62"/><path d="M0 200H400"/></g>
-      <path d="M40 0L140 300H220L120 0Z" fill="#fff8c8" opacity=".35"/>
-      <rect y="236" width="400" height="64" fill="#8a6a4a"/><rect y="236" width="400" height="8" fill="#6f5238"/>
-      <g id="pots"><path d="M30 236l6-34h36l6 34Z" fill="#c8683e"/><circle cx="54" cy="182" r="22" fill="#3f9a5a"/><circle cx="44" cy="170" r="6" fill="#ff7aa2"/><circle cx="62" cy="176" r="6" fill="#ffd23f"/>
-      <path d="M322 236l6-30h40l6 30Z" fill="#c8683e"/><path d="M348 206c-20-30-10-60 0-70c10 10 20 40 0 70Z" fill="#4aa36a"/><path d="M348 206c-30-14-40-40-36-52c14 4 34 22 36 52Z" fill="#3f9a5a"/><circle cx="360" cy="150" r="7" fill="#fff"/></g>
-    </svg>
-    <img id="fernImg" data-fern="neutral" src="sprites/fern/fern-happy-1.png" alt="Professor Fern">
+<section id="stage" aria-label="Story">
+  <div class="stg"><svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true" shape-rendering="crispEdges"><rect width="160" height="120" fill="#cfe9f0"/><rect x="0" y="0" width="40" height="120" fill="#e8f4d8" opacity=".5"/><g fill="#9cc3a6"><rect x="0" y="40" width="160" height="3"/><rect x="38" y="0" width="3" height="96"/><rect x="80" y="0" width="3" height="96"/><rect x="122" y="0" width="3" height="96"/></g><rect y="92" width="160" height="28" fill="#8a6a4a"/><rect y="92" width="160" height="4" fill="#6f5238"/><rect x="8" y="74" width="18" height="18" fill="#c8683e"/><rect x="6" y="58" width="22" height="16" fill="#3f9a5a"/><rect x="10" y="60" width="4" height="4" fill="#ff7aa2"/><rect x="18" y="62" width="4" height="4" fill="#ffd23f"/><rect x="134" y="76" width="18" height="16" fill="#c8683e"/><rect x="138" y="50" width="10" height="26" fill="#4aa36a"/><rect x="146" y="48" width="5" height="5" fill="#fff"/></svg>
+    <img id="fernImg" data-fern alt="Professor Fern"></div>
+  <div class="stc">
+    <div class="sbub"><p id="scount"></p><p id="stext" aria-live="polite"></p>
+      <form id="nameForm" class="hide"><input id="nameIn" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off"><button>OK</button></form></div>
+    <div class="sctl"><button type="button" id="skip">Skip story</button><button type="button" id="a2" aria-label="A button, next">A</button></div>
   </div>
-  <div class="dbox"><span class="who">Prof. Fern</span><p id="line" aria-live="polite"></p>
-    <form id="nameForm" class="hide"><input id="nameIn" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off"><button class="btn">OK</button></form>
-    <span class="more" id="more" aria-hidden="true">&#9660;</span></div>
-  <button class="skip" id="skipBtn">Skip</button>
-</div>
+  <p class="scredit">Developed by Madot G.</p>
+</section>
 
-<div class="sheet hide" id="sheet"><div id="sheetBody"></div></div>
-
-</div><!-- /screen --><div class="bezelcap">PIXEL LCD &middot; FULL COLOR</div></div><!-- /bezel -->
-<div class="brand">PLANT<i>BOY</i></div>
-<div class="pad">
-  <div class="dpad" aria-label="Direction pad"><button class="u" data-k="up" aria-label="Up">&#9650;</button><button class="l" data-k="left" aria-label="Previous tab">&#9664;</button><span></span><button class="r" data-k="right" aria-label="Next tab">&#9654;</button><button class="d" data-k="down" aria-label="Down">&#9660;</button></div>
-  <span></span>
-  <div class="ab"><button data-k="b" aria-label="B: back">B</button><button data-k="a" aria-label="A: action">A</button></div>
-</div>
-<div class="ss"><label><button data-k="select" aria-label="Select: change shell color"></button>SELECT</label><label><button data-k="start" aria-label="Start: settings"></button>START</label></div>
-</div>
+<input id="file" type="file" accept="image/*" capture="environment" class="hide">
+<script src="config.js"></script>
 <script src="plants.js"></script>
 <script src="story.js"></script>
 <script>
 {
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const GBIF='https://api.gbif.org/v1', USDA='https://plantsservices.sc.egov.usda.gov/api', PLANTNET='https://my-api.plantnet.org/v2/identify/';
-const ROSTER=window.ROSTER||[], MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
-const RC={common:'var(--c1)',uncommon:'var(--c2)',rare:'var(--c3)',legendary:'var(--c4)'};
+const GBIF='https://api.gbif.org/v1',USDA='https://plantsservices.sc.egov.usda.gov/api',PLANTNET='https://my-api.plantnet.org/v2/identify/';
+const ROSTER=window.ROSTER||[],SCENES=window.SCENES||{},CFG=window.PLANTBOY_CONFIG||{};
+const MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const TINT={common:'#dcedc4',uncommon:'#d2e6f4',rare:'#e8dcf6',legendary:'#fbe9bf'};
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
-const pad=n=>String(n).padStart(3,'0'), stars=n=>'★'.repeat(n);
+const pad=n=>String(n).padStart(3,'0'),stars=n=>'★'.repeat(n);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const key2=s=>(s||'').toLowerCase().split(/\s+/).slice(0,2).join(' ');
 const byName=new Map(ROSTER.map(p=>[key2(p.sci),p]));
 const findRoster=sci=>{const k=key2(sci);return byName.get(k)||ROSTER.find(p=>p.matchGenus&&k.split(' ')[0]===p.matchGenus)||null};
+
+/* ---------- sound (tiny beeps, like Baba's Kitchen) ---------- */
+let ac;function beep(f=660,d=.06,t='square'){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=.04;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d+.02)}catch(e){}}
+
+/* ---------- images: folders first, then the top level (for flat GitHub uploads) ---------- */
+const FERN_SVG='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><path d="M28 98Q30 40 80 38Q130 40 132 98Z" fill="#5f8f4e"/><path d="M80 40V98M56 50L64 98M104 50L96 98" stroke="#3e6a31" stroke-width="4"/><ellipse cx="140" cy="78" rx="18" ry="15" fill="#c9b27c"/><circle cx="146" cy="74" r="3" fill="#1b1b1b"/><rect x="40" y="96" width="14" height="10" rx="4" fill="#c9b27c"/><rect x="106" y="96" width="14" height="10" rx="4" fill="#c9b27c"/></svg>');
+const standIn=p=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="8" width="2" height="7" fill="#3f9a5a"/><rect x="4" y="10" width="3" height="2" fill="#3f9a5a"/><rect x="9" y="11" width="3" height="2" fill="#3f9a5a"/><rect x="5" y="3" width="6" height="5" fill="${{common:'#ff7aa2',uncommon:'#4aa36a',rare:'#b26cf0',legendary:'#ffb020'}[p?.rarity]||'#ff7aa2'}"/><rect x="7" y="5" width="2" height="2" fill="#ffd23f"/></svg>`);
+const flat=u=>u.split('/').pop();
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName!=='IMG')return;const tried=+(t.dataset.try||0);
+  if(tried===0&&t.getAttribute('src')&&t.getAttribute('src').includes('/')){t.dataset.try=1;t.src=flat(t.getAttribute('src'));return}
+  if(t.dataset.try!=='2'){t.dataset.try=2;t.src=t.dataset.no?standIn(ROSTER[t.dataset.no-1]):FERN_SVG}},true);
+const sprImg=(p,cls='sprite',locked=false)=>`<img class="${cls}${locked?' locked':''}" src="${esc(p.sprite)}" data-no="${p.no}" alt="${locked?'Unknown plant':esc(p.common)}">`;
+
+/* Fern frames: resolve each frame's real path once, then animate */
+const FERN={neutral:['happy-1'],thinking:['sleepy-1'],happy:['happy-1','happy-2','happy-3','happy-4'],surprised:['surprised-1','surprised-2','surprised-3','surprised-4'],sleepy:['sleepy-1','sleepy-2','sleepy-3','sleepy-4'],angry:['angry-1','angry-2','angry-3','angry-4']};
+const fernURL={};
+function probe(n){return new Promise(r=>{const a=`sprites/fern/fern-${n}.png`,b=`fern-${n}.png`;const i=new Image();i.onload=()=>r(fernURL[n]=a);i.onerror=()=>{const j=new Image();j.onload=()=>r(fernURL[n]=b);j.onerror=()=>r(fernURL[n]=FERN_SVG);j.src=b};i.src=a})}
+const fernReady=Promise.all([...new Set(Object.values(FERN).flat())].map(probe));
+const timers={};
+function animFern(el,mood){clearInterval(timers[el.id]);const fr=FERN[mood]||FERN.neutral;let k=0;const set=()=>{el.src=fernURL[fr[k]]||FERN_SVG};fernReady.then(()=>{set();if(fr.length>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches)timers[el.id]=setInterval(()=>{k=(k+1)%fr.length;set()},220)})}
 
 /* ---------- game state ---------- */
 let G={seeds:0,donated:[],bounties:0,bountyDay:'',days:[],seasons:[],claimed:[],hemi:'N',name:'',scenes:[]};
@@ -379,323 +280,253 @@ const leaving=p=>inSeason(p)&&!p.months.includes(month()%12+1);
 const season=()=>['Winter','Winter','Spring','Spring','Spring','Summer','Summer','Summer','Fall','Fall','Fall','Winter'][month()-1];
 function bountyPlant(){const pool=ROSTER.filter(inSeason);const list=pool.length?pool:ROSTER;let h=0;for(const c of today())h=(h*31+c.charCodeAt(0))>>>0;return list[h%list.length]}
 
-/* ---------- sprites: your pixel art, with a stand-in until it exists ---------- */
-const fallback=p=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="8" width="2" height="7" fill="#3f9a5a"/><rect x="4" y="10" width="3" height="2" fill="#3f9a5a"/><rect x="9" y="11" width="3" height="2" fill="#3f9a5a"/><rect x="5" y="3" width="6" height="5" fill="${{common:'#ff7aa2',uncommon:'#4aa3df',rare:'#b26cf0',legendary:'#ffb020'}[p.rarity]}"/><rect x="7" y="5" width="2" height="2" fill="#ffd23f"/></svg>`);
-const spr=(p,locked,cls='sprite')=>`<img class="${cls}${locked?' locked':''}" src="${esc(p.sprite)}" data-fb="${p.no}" alt="${locked?'Unknown plant':esc(p.common)}">`;
-const FERN_SVG='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><ellipse cx="80" cy="108" rx="62" ry="7" fill="rgb(0 0 0/.15)"/><path d="M28 98Q30 40 80 38Q130 40 132 98Z" fill="#5f8f4e"/><path d="M44 98Q48 56 80 54Q112 56 116 98" fill="none" stroke="#3e6a31" stroke-width="4"/><path d="M80 40V98M56 50L64 98M104 50L96 98" stroke="#3e6a31" stroke-width="4"/><ellipse cx="140" cy="78" rx="18" ry="15" fill="#c9b27c"/><circle cx="146" cy="74" r="3" fill="#1b1b1b"/><circle cx="141" cy="70" r="7" fill="none" stroke="#1b1b1b" stroke-width="2"/><rect x="40" y="96" width="14" height="10" rx="4" fill="#c9b27c"/><rect x="106" y="96" width="14" height="10" rx="4" fill="#c9b27c"/><path d="M64 30Q72 14 86 22Q78 32 64 30Z" fill="#7cc48f"/></svg>');
-document.addEventListener('error',e=>{const t=e.target;if(t.dataset?.failed)return;if(t.dataset?.fb){t.dataset.failed=1;t.src=fallback(ROSTER[t.dataset.fb-1])}else if(t.dataset?.fern){t.dataset.failed=1;t.src=FERN_SVG}},true);
-$$('img[data-fern]').forEach(t=>{if(t.complete&&!t.naturalWidth){t.dataset.failed=1;t.src=FERN_SVG}});
-
-/* ---------- IndexedDB: catches ---------- */
-let db=null, dex=[];
+/* ---------- catches (IndexedDB) ---------- */
+let db=null,dex=[];
 const openDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('plantdex',1);r.onupgradeneeded=()=>r.result.createObjectStore('catches',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const os=m=>db.transaction('catches',m).objectStore('catches');
 const dbAll=()=>new Promise(r=>{if(!db)return r(dex);const q=os('readonly').getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])});
 const dbPut=e=>new Promise(r=>{if(!db){dex=dex.filter(x=>x.id!==e.id).concat(e);return r()}const q=os('readwrite').put(e);q.onsuccess=q.onerror=()=>r()});
 const caughtNo=no=>dex.find(d=>d.no===no);
-async function reload(){dex=await dbAll();renderAll()}
-function renderAll(){$('#seeds').textContent=G.seeds.toLocaleString();$('#count').textContent=`${dex.filter(d=>d.no).length}/${ROSTER.length}`;renderBounty();renderDex();renderHerb();renderGoals()}
+const dexed=()=>dex.filter(d=>d.no).map(d=>ROSTER[d.no-1]).filter(Boolean);
+async function reload(){dex=await dbAll()}
 
-/* ---------- images ---------- */
-async function shrink(src,max,q=.85){
-  const bmp=src instanceof Blob?await createImageBitmap(src):src;
-  const w=bmp.videoWidth||bmp.width,h=bmp.videoHeight||bmp.height,k=Math.min(1,max/Math.max(w,h));
-  const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
-  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
-  return {blob:await new Promise(r=>c.toBlob(r,'image/jpeg',q)),url:c.toDataURL('image/jpeg',.8)};
-}
+async function shrink(src,max,q=.85){const bmp=src instanceof Blob?await createImageBitmap(src):src;const w=bmp.videoWidth||bmp.width,h=bmp.videoHeight||bmp.height,k=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return{blob:await new Promise(r=>c.toBlob(r,'image/jpeg',q)),url:c.toDataURL('image/jpeg',.8)}}
+
+/* ---------- screen ---------- */
+const LAYERS=['#vIdle','#video','#still','#ring','#sStatus','#vPlant','#vFern','#vInfo'];
+function scr(...on){LAYERS.forEach(s=>$(s).classList.toggle('hide',!on.includes(s)));if(!on.includes('#vFern'))clearInterval(timers.fernMini)}
+function status(t){const s=$('#sStatus');s.textContent=t;s.classList.remove('hide')}
+function showPlant(p,d,{locked=false}={}){const v=$('#vPlant');
+  if(p){v.style.setProperty('--tint',TINT[p.rarity]);v.innerHTML=`<span class="badge">#${pad(p.no)} <span class="stars">${stars(p.stars)}</span></span>${G.donated.includes(p.no)?'<span class="badge badge2">PRESSED</span>':''}${sprImg(p,'sprite big',locked)}${d?.photo?`<img class="polar" src="${esc(d.photo)}" alt="Your photo">`:''}`}
+  else{v.style.setProperty('--tint','#e4efcc');v.innerHTML=`<span class="badge">WILD FIND</span>${d?.photo||d?.ref?`<img class="big" style="object-fit:cover;width:60%" src="${esc(d.photo||d.ref)}" alt="">`:''}`}
+  scr('#vPlant')}
+function showInfo(h,n,s,img){$('#vInfo').innerHTML=`${img||''}<div class="h">${esc(h)}</div>${n!=null?`<div class="n">${esc(n)}</div>`:''}${s?`<div class="s">${esc(s)}</div>`:''}`;scr('#vInfo')}
+function showFern(mood){scr('#vFern');animFern($('#fernMini'),mood||'happy')}
+
+/* toasts on the screen */
+const tq=[];let tbusy=false;
+function toast(p,title,msg){tq.push([p,title,msg]);if(!tbusy)nextToast()}
+function nextToast(){const t=tq.shift();if(!t){tbusy=false;return}tbusy=true;const [p,title,msg]=t;const d=document.createElement('div');d.className='tst';d.setAttribute('role','status');d.innerHTML=`${p?sprImg(p,'sprite'):''}<div><b>${esc(title)}</b>${esc(msg)}</div>`;$('#tstHost').append(d);setTimeout(()=>{d.remove();nextToast()},2600)}
+
+/* ---------- the paper card ---------- */
+let view='menu',pg=0,pages=[],navTitle=null,actions='';
+function card({nav=null,pg_=null,anim=''}={}){
+  if(pg_!=null)pg=pg_;pg=clamp(pg,0,Math.max(0,pages.length-1));
+  const one=pages.length<2;
+  $('#msg').innerHTML=`<div class="nav" ${nav?'':'style="visibility:hidden"'}><button type="button" class="chip" data-nav="-1" aria-label="Previous" ${nav?'':'tabindex="-1"'}>&#9664;</button><span>${nav||'&nbsp;'}</span><button type="button" class="chip" data-nav="1" aria-label="Next" ${nav?'':'tabindex="-1"'}>&#9654;</button></div>
+  <div class="rc ${anim}">${pages[pg]||''}</div>
+  <div class="pager" ${one?'style="visibility:hidden"':''}><button type="button" data-pg="-1" ${pg&&!one?'':'disabled'}>&#9666; Back</button><span class="dots" aria-label="Page ${pg+1} of ${pages.length}">${pages.length<=8?pages.map((_,i)=>i===pg?'●':'○').join(''):`${pg+1}/${pages.length}`}</span><button type="button" data-pg="1" ${pg<pages.length-1?'':'disabled'}>More &#9656;</button></div>
+  <div class="act">${actions}</div>`;
+  fitCard()}
+function fitCard(){const rc=$('.rc');if(!rc)return;let f=21;rc.style.fontSize='';while(rc.scrollHeight>rc.clientHeight+2&&f>16){f--;rc.style.fontSize=f+'px'}}
+/* size the card so the whole device fits the screen: no scrolling while playing */
+function setRch(){const root=document.documentElement,cur=parseFloat(getComputedStyle(root).getPropertyValue('--rch'))||212;
+  const r=$('#gb').getBoundingClientRect(),bottom=r.bottom+scrollY;const delta=innerHeight-14-bottom;
+  root.style.setProperty('--rch',clamp(Math.round(cur+delta),130,380)+'px')}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{setRch();render()},120)});
+document.fonts?.ready.then(()=>{setRch();render()});
+const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
+const perPage=()=>{const r=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rch'))||212;return clamp(Math.floor((r-40)/46),2,7)};
+
+/* ---------- views ---------- */
+function go(v,opts={}){if(v!=='scan'&&stream)stopLive();view=v;pg=0;beep(520,.04,'triangle');render(opts.anim||'flip')}
+function render(anim=''){
+  actions='';navTitle=null;
+  if(view==='menu')vMenu();else if(view==='scan')vScan();else if(view==='dex')vDex();else if(view==='herb')vHerb();else if(view==='donate')vDonate();else if(view==='goals')vGoals();else if(view==='settings')vSettings();
+  card({nav:navTitle,anim})}
+
+function vMenu(){const b=bountyPlant(),done=G.bountyDay===today();
+  showInfo('PLANTBOY',`${dexed().length}/${ROSTER.length}`,`${G.seeds.toLocaleString()} seeds · ${G.name?'Hi, '+G.name+'!':'Welcome!'}`,`<img class="sprite" src="sprites/066.png" data-no="66" alt="">`);
+  pages=[`<h2>Menu</h2><div class="grid2"><button class="pbtn go" data-go="scan">Scan</button><button class="pbtn" data-go="dex">PlantDex</button><button class="pbtn" data-go="herb">Herbarium</button><button class="pbtn" data-go="goals">Goals</button><button class="pbtn" data-go="settings">Settings</button><button class="pbtn gold" data-go="bounty">Bounty</button></div><p class="k" style="margin-top:8px">Press A to start scanning.</p>`,
+   `<h3>Today's bounty</h3>${done?'<p>Done for today! Come back tomorrow for a new one.</p>':`<p>Catch a <b>${esc(b.common)}</b> today for triple seeds.</p><p class="k">Look in: ${esc(b.habitat.toLowerCase())}.</p>`}<p class="k">Season: ${season()} · ${G.days.length} day${G.days.length===1?'':'s'} out hunting</p>`]}
+
+let cands=[],ci=0,lastPhoto=null,busy=false;
+function vScan(){
+  if(stream)scr('#video','#ring','#sStatus');else if($('#still').getAttribute('src'))scr('#still','#sStatus');else scr('#vIdle');
+  if(cands.length){const c=cands[ci];navTitle=`Match ${ci+1} of ${cands.length}`;
+    pages=[`<div class="cand">${c.p?sprImg(c.p,'sprite',!caughtNo(c.p.no)):''}<h2>${esc(c.p?.common||c.common||c.sci)}</h2><p><i>${esc(c.sci)}</i></p><p>${c.p?`<em class="${c.p.type==='food'?'o':'g'}">DEX #${pad(c.p.no)}</em> <span class="stars">${stars(c.p.stars)}</span>`:'<em>WILD FIND</em>'}</p>${c.score?`<p class="k">Match: ${Math.round(c.score*100)}%</p><div class="meter"><i style="width:${Math.round(c.score*100)}%"></i></div>`:''}${dex.some(d=>d.id===idOf(c))?'<p class="k">Already caught: catching again counts as seen.</p>':''}</div>`];
+    actions=`<div class="row" style="margin-top:8px"><button class="pbtn go" data-act="catch" style="flex:1">Catch it! (A)</button><button class="pbtn" data-act="again">Scan again</button></div>`;return}
+  pages=[`<h2>Scan a plant</h2><div class="row"><button class="pbtn go" data-act="live">${stream?'Stop camera':'Live ID'}</button><button class="pbtn" data-act="photo">Photo</button></div><label class="f" style="margin-top:8px">Plant part <select class="t" id="organ" style="width:auto;min-height:34px"><option value="auto">Auto</option><option value="flower">Flower</option><option value="leaf">Leaf</option><option value="fruit">Fruit</option><option value="bark">Bark</option></select></label><p class="k">${stream?'Hold still. The ring fills, then it scans.':'Press A for live ID.'}</p>`,
+   `<h2>Search by name</h2><form id="searchForm" class="row"><input class="t" id="q" placeholder="e.g. sunflower" aria-label="Plant name" style="flex:1"><button class="pbtn">Find</button></form><p class="k" style="margin-top:6px">Manual catches count too.</p>`]}
+
+let dexF='all',dexI=0;
+const FILTERS=[['all','All plants'],['now','Around now'],['leaving','Leaving soon'],['missing','Missing'],['caught','Caught'],['flower','Flowers'],['food','Food'],['wild','Wild finds']];
+function dexList(){if(dexF==='wild')return dex.filter(d=>!d.no).map(d=>({wild:d}));
+  return ROSTER.filter(p=>dexF==='all'||(dexF==='now'&&inSeason(p)&&hourOk(p.hours))||(dexF==='leaving'&&leaving(p))||(dexF==='missing'&&!caughtNo(p.no))||(dexF==='caught'&&caughtNo(p.no))||(dexF==='flower'&&p.type!=='food')||(dexF==='food'&&p.type==='food')).map(p=>({p}))}
+function vDex(){const list=dexList();dexI=clamp(dexI,0,Math.max(0,list.length-1));
+  const sel=`<select class="t" id="dexF" aria-label="Show" style="min-height:32px;font-size:18px;margin-bottom:6px">${FILTERS.map(([v,l])=>`<option value="${v}" ${v===dexF?'selected':''}>${l}</option>`).join('')}</select>`;
+  if(!list.length){showInfo('PLANTDEX','0','Nothing here right now');navTitle='No cards';pages=[`${sel}<p>No plants match this filter.</p>`];return}
+  const it=list[dexI];navTitle=it.p?`#${pad(it.p.no)} · ${dexI+1} of ${list.length}`:`Wild ${dexI+1} of ${list.length}`;
+  const row=(k,v)=>v?`<p><b>${k}:</b> ${esc(v)}</p>`:'';const m=month();
+  const calendar=p=>`<div class="cal">${MN.map((x,i)=>`<span class="${p.months.includes(i+1)?'on':''} ${i+1===m?'now':''}">${x[0]}</span>`).join('')}</div>`;
+  if(it.wild){const d=it.wild;showPlant(null,d);pages=[`${sel}<h2>${esc(d.common||d.sci)}</h2><p><i>${esc(d.sci)}</i></p><p class="k">Not in the PlantDex roster. Caught ${esc(d.caught||'')}.</p>`,`<h3>More</h3>${row('Family',d.family)}${row('Lineage',d.tax)}${d.gbifId?`<p class="links"><a href="https://www.gbif.org/species/${esc(d.gbifId)}" target="_blank" rel="noopener">GBIF page</a></p>`:''}`];return}
+  const p=it.p,d=caughtNo(p.no);showPlant(p,d,{locked:!d});
+  const shows=p.hours==='day'?'Daytime':p.hours==='morning'?'Mornings':'Dusk and night';
+  if(!d){pages=[`${sel}<h2>???</h2><p><span class="stars">${stars(p.stars)}</span> ${p.rarity}${p.type==='food'?' · food':''}</p><p>Not caught yet.</p><p class="k">${inSeason(p)?'It is in season now!':'Out of season right now.'}</p>`,`<h3>Hint</h3>${calendar(p)}${row('Where',p.habitat)}${row('Shows up',shows)}${row('Worth',p.seeds.toLocaleString()+' seeds')}`];return}
+  pages=[`${sel}<h2>${esc(p.common)}${G.donated.includes(p.no)?' <em class="g">PRESSED</em>':''}${p.type==='food'?' <em class="o">FOOD</em>':''}</h2><p><i>${esc(p.sci)}</i></p><p><span class="stars">${stars(p.stars)}</span> ${p.rarity} · seen ${d.seen||1}×</p><p class="k">Caught ${esc(d.caught||'')}</p>`,
+   `<h3>Season</h3>${calendar(p)}${row('Shows up',shows)}${row('Where',p.habitat)}`,
+   `<h3>Did you know?</h3><p>${esc(p.fact)}</p>${p.type==='food'?`${row('What you eat',p.food)}<p class="k">Never eat a plant on an app ID alone.</p>`:''}`,
+   `<h3>More</h3>${row('Family',p.family)}${row('Origin',p.origin)}${d.usda?.native?row('US status',d.usda.native):''}<p class="links">${d.gbifId?`<a href="https://www.gbif.org/species/${esc(d.gbifId)}" target="_blank" rel="noopener">GBIF</a> `:''}${d.usda?.symbol?`· <a href="https://plants.usda.gov/plant-profile/${esc(d.usda.symbol)}" target="_blank" rel="noopener">USDA</a>`:''}</p>`];
+  if(!G.donated.includes(p.no))actions=`<button class="pbtn gold" data-act="donateThis" style="width:100%;margin-top:8px">Donate to Prof. Fern (A)</button>`}
+
+let profSays='Bring me plants you have caught and I will press them for the collection.';
+function vHerb(){showFern('happy');const fams={};ROSTER.forEach(p=>(fams[p.family]??=[]).push(p));
+  const wings=Object.entries(fams).sort((a,b)=>b[1].length-a[1].length).map(([f,ps])=>{const n=ps.filter(p=>G.donated.includes(p.no)).length;return `<div class="gl"><b>${esc(f)}</b><span>${n}/${ps.length}</span><div class="meter"><i style="width:${n/ps.length*100}%"></i></div></div>`});
+  pages=[`<h2>Herbarium</h2><p>"${esc(profSays)}"</p><p class="k">${G.donated.length} of ${ROSTER.length} pressed.</p>`,...chunk(wings,perPage()).map(c=>`<h3>Wings</h3>${c.join('')}`)];
+  actions=`<button class="pbtn gold" data-act="donate" style="width:100%;margin-top:8px">Donate a plant (A)</button>`}
+let donI=0;
+function vDonate(){const ready=ROSTER.filter(p=>caughtNo(p.no)&&!G.donated.includes(p.no));
+  if(!ready.length){showFern('thinking');pages=[`<h2>Nothing to press</h2><p>"Hmm, nothing new to press. Catch more PlantDex plants and come back!"</p>`];actions=`<button class="pbtn" data-go="herb" style="width:100%;margin-top:8px">Back</button>`;return}
+  donI=clamp(donI,0,ready.length-1);const p=ready[donI];showPlant(p,caughtNo(p.no));navTitle=`${donI+1} of ${ready.length} to press`;
+  pages=[`<h2>${esc(p.common)}</h2><p><i>${esc(p.sci)}</i></p><p>Donate it to the ${esc(p.family)} wing?</p><p class="k">Pressing pays ${Math.round(p.seeds*.2)} seeds.</p>`];
+  actions=`<div class="row" style="margin-top:8px"><button class="pbtn gold" data-act="press" style="flex:1">Press it! (A)</button><button class="pbtn" data-go="herb">Cancel</button></div>`}
+function donate(no){const p=ROSTER[no-1];if(!p||G.donated.includes(no)||!caughtNo(no))return;G.donated.push(no);const g=Math.round(p.seeds*.2);G.seeds+=g;saveG();beep(880,.08);setTimeout(()=>beep(1100,.12),110);
+  profSays=`Ah, a ${p.common}! ${p.fact} I'll press it for the ${p.family} wing.`;toast(p,'Pressed!',`+${g} seeds`);view='herb';pg=0;render('flip');checkGoals();checkStory()}
+
+const GOALS=[
+ ['First sprout','Catch any plant',()=>dex.length,1,200],
+ ['Bouquet','Fill 10 PlantDex pages',()=>dexed().length,10,1000],
+ ['Daisy chain','Catch 5 aster-family plants',()=>dexed().filter(p=>p.family==='Asteraceae').length,5,800],
+ ['Night owl','Catch a night bloomer',()=>dexed().filter(p=>p.hours==='night').length,1,600],
+ ['Bog walker','Catch a carnivorous plant',()=>dexed().filter(p=>/Sarraceniaceae|Droseraceae/.test(p.family)).length,1,1500],
+ ['Farmers market','Catch 5 food plants',()=>dexed().filter(p=>p.type==='food').length,5,1000],
+ ['Forager','Catch 3 wild foods',()=>dexed().filter(p=>p.forage).length,3,1500],
+ ['Rare hunter','Catch 3 rare or legendary plants',()=>dexed().filter(p=>p.stars>=3).length,3,2000],
+ ['Legend','Catch a legendary plant',()=>dexed().filter(p=>p.stars===4).length,1,5000],
+ ['Four seasons','Catch plants in all 4 seasons',()=>G.seasons.length,4,3000],
+ ['Bounty hunter','Finish 5 daily bounties',()=>G.bounties,5,1500],
+ ['Regular','Hunt on 7 different days',()=>G.days.length,7,1000],
+ ['Patron','Donate 20 plants',()=>G.donated.length,20,4000],
+ ['Complete PlantDex','Catch all '+ROSTER.length,()=>dexed().length,ROSTER.length,20000]];
+function checkGoals(){let n=0;for(const [name,,f,max,rw] of GOALS)if(f()>=max&&!G.claimed.includes(name)){G.claimed.push(name);G.seeds+=rw;n++;toast(null,'Goal: '+name,`+${rw.toLocaleString()} seeds`)}if(n){saveG();if(view==='goals')render()}}
+function vGoals(){showInfo('GOALS',`${G.claimed.length}/${GOALS.length}`,`${G.seeds.toLocaleString()} seeds`);
+  const items=GOALS.map(([name,desc,f,max,rw])=>{const v=Math.min(f(),max),ok=G.claimed.includes(name);return `<div class="gl"><b class="${ok?'ok':''}">${ok?'✓ ':''}${esc(name)}</b><span>${v}/${max}</span><div class="meter"><i style="width:${v/max*100}%"></i></div></div>`});
+  pages=chunk(items,clamp(perPage()-1,2,6)).map(c=>`<h3>Goals</h3>${c.join('')}`)}
+
+function vSettings(){showInfo('SETTINGS',null,G.name?`Player: ${G.name}`:'');
+  const seen=Object.entries(SCENES).filter(([id])=>G.scenes.includes(id)).map(([id,s])=>`<button class="pbtn" data-replay="${esc(id)}" style="width:100%">${esc(s.title||id)}</button>`);
+  pages=[`<h3>Your name</h3><input class="t" id="nameSet" maxlength="14" value="${esc(G.name)}" aria-label="Your name"><p class="k" style="margin-top:6px">Professor Fern uses it in the story.</p>`,
+   `<h3>Hemisphere</h3><select class="t" id="hemiIn" aria-label="Hemisphere"><option value="N">Northern</option><option value="S" ${G.hemi==='S'?'selected':''}>Southern</option></select><p class="k" style="margin-top:6px">Flips the seasons for the south.</p>`,
+   `<h3>Plant ID</h3><p class="k">${builtKey()?'Plant ID is ready. Add your own key only for unlimited IDs.':'Add a free Pl@ntNet key from my.plantnet.org.'}</p><label class="f">${builtKey()?'Own key (optional)':'Pl@ntNet key'}<input class="t" id="keyIn" value="${esc(store.get('pn_key')||'')}" autocomplete="off"></label>`,
+   `<h3>Credits</h3><p>Plant ID by Pl@ntNet. Facts from GBIF and USDA PLANTS.</p><p class="k">Developed by Madot G.</p>`,
+   ...(seen.length?chunk(seen,clamp(perPage()-1,2,5)).map(c=>`<h3>Replay story</h3><div style="display:grid;gap:8px">${c.join('')}</div>`):[`<h3>Replay story</h3><p>No scenes yet.</p>`]),
+   `<h3>Backup</h3><div class="row"><button class="pbtn" data-act="copy">Copy save</button><button class="pbtn" data-act="restore">Restore</button></div><textarea class="t" id="bk" placeholder="Paste a save here, then Restore" style="margin-top:8px"></textarea>`];
+  actions=`<button class="pbtn go" data-act="save" style="width:100%;margin-top:8px">Save settings (A)</button>`}
 
 /* ---------- identify (Pl@ntNet) ---------- */
-let lastPhoto=null, busy=false, cands=[];
+const builtKey=()=>{const k=(CFG.plantnetKey||'').trim();return k&&!/PASTE/i.test(k)?k:''};
 async function identify(blob,thumb){
-  const k=store.get('pn_key');
-  if(!k){status('Add your Pl@ntNet API key in Settings first.');openSettings();return}
-  busy=true;status('Identifying…');$('#cands').innerHTML='';lastPhoto=thumb;
-  const fd=new FormData();fd.append('images',blob,'plant.jpg');fd.append('organs',$('#organ').value);
-  try{
-    const r=await fetch(`${PLANTNET}${encodeURIComponent(store.get('pn_proj')||'all')}?api-key=${encodeURIComponent(k)}&lang=en&nb-results=5&include-related-images=true`,{method:'POST',body:fd});
-    if(r.status===404){showCands([]);return}
-    if(!r.ok)throw new Error(r.status===401?'Key not accepted (401).':r.status===429?'Daily ID limit reached (429).':'Pl@ntNet error '+r.status);
-    showCands(((await r.json()).results)||[]);
-  }catch(e){status(/fetch/i.test(e.message)?'Could not reach Pl@ntNet. Check your key\'s allowed domains.':e.message)}
-  finally{busy=false}
-}
-function showCands(list){
-  cands=list.map(x=>({sci:x.species?.scientificNameWithoutAuthor,common:(x.species?.commonNames||[])[0]||'',family:x.species?.family?.scientificNameWithoutAuthor||'',
-    score:x.score||0,gbifId:x.gbif?.id||null,powoId:x.powo?.id||null,ref:x.images?.[0]?.url?.s||x.images?.[0]?.url?.m||''}));
-  cands.forEach(c=>{c.p=findRoster(c.sci)});
-  $('#resHint').textContent=cands.length?'Best matches. Tap Catch on the right one.':'No match. Try a closer shot of a flower or leaf.';
-  if(cands.length)status(`Top match: ${cands[0].p?.common||cands[0].common||cands[0].sci} (${Math.round(cands[0].score*100)}%)`);
-  $('#cands').innerHTML=cands.map((c,i)=>`<div class="cand">
-    ${c.p?spr(c.p,!caughtNo(c.p.no)):`<img src="${esc(c.ref)}" alt="">`}
-    <div><b>${esc(c.p?.common||c.common||c.sci)}</b><i>${esc(c.sci)}</i><br>
-    ${c.p?`<span class="tag" style="background:${RC[c.p.rarity]};color:#111">Dex #${pad(c.p.no)} <span>${stars(c.p.stars)}</span></span>`:'<span class="tag">Wild find</span>'}
-    ${c.score?`<div class="meter"><span style="width:${Math.round(c.score*100)}%"></span></div>`:''}</div>
-    <button class="catch" data-i="${i}">${dex.some(d=>d.id===idOf(c))?'Seen +1':'Catch'}</button></div>`).join('');
-}
+  const own=store.get('pn_key'),k=own||builtKey();
+  if(!k){status('Plant ID is not set up. Add a key in Settings.');return}
+  if(!own){const t=today(),u=JSON.parse(store.get('pb_ids')||'{}');const n=u.d===t?u.n:0;const lim=+(CFG.dailyLimitPerPlayer||0);if(lim&&n>=lim){status(`That's all ${lim} IDs for today. Come back tomorrow!`);return}store.set('pb_ids',JSON.stringify({d:t,n:n+1}))}
+  busy=true;status('Identifying…');lastPhoto=thumb;const fd=new FormData();fd.append('images',blob,'plant.jpg');fd.append('organs',$('#organ')?.value||'auto');
+  try{const r=await fetch(`${PLANTNET}${encodeURIComponent(store.get('pn_proj')||CFG.project||'all')}?api-key=${encodeURIComponent(k)}&lang=en&nb-results=5&include-related-images=true`,{method:'POST',body:fd});
+    if(r.status===404){status('No match. Try a closer shot of a flower or leaf.');return}
+    if(!r.ok)throw new Error(r.status===401?'Key not accepted.':r.status===429?'Daily ID limit reached.':'Pl@ntNet error '+r.status);
+    setCands(((await r.json()).results)||[])}
+  catch(e){status(/fetch/i.test(e.message)?'Could not reach Pl@ntNet. Check the key\'s allowed domains.':e.message)}finally{busy=false}}
+function setCands(list){cands=list.map(x=>({sci:x.species?.scientificNameWithoutAuthor,common:(x.species?.commonNames||[])[0]||'',family:x.species?.family?.scientificNameWithoutAuthor||'',score:x.score||0,gbifId:x.gbif?.id||null,powoId:x.powo?.id||null,ref:x.images?.[0]?.url?.s||''}));cands.forEach(c=>{c.p=findRoster(c.sci)});ci=0;
+  if(!cands.length){status('No match found.');return}status(`Top match: ${cands[0].p?.common||cands[0].common||cands[0].sci}`);beep(780,.08);if(stream)stopLive(true);view='scan';pg=0;render('slide')}
 const idOf=c=>c.p?'r-'+pad(c.p.no):c.gbifId?'gbif-'+c.gbifId:'name-'+key2(c.sci);
 
-/* ---------- catching: seeds, bounty, seasons ---------- */
-async function catchIt(c){
-  const id=idOf(c), old=dex.find(d=>d.id===id), p=c.p, t=today();
-  if(!G.days.includes(t))G.days.push(t);
-  if(!G.seasons.includes(season()))G.seasons.push(season());
-  let gain, line;
-  if(old){
-    old.seen=(old.seen||1)+1;gain=Math.round((p?p.seeds:50)*.1);line=`Seen again (x${old.seen})`;await dbPut(old);
-  }else{
-    const e={id,no:p?.no||0,sci:p?.sci||c.sci,common:p?.common||c.common,family:p?.family||c.family,score:c.score,gbifId:c.gbifId,powoId:c.powoId,
-      photo:lastPhoto||'',ref:c.ref,caught:new Date().toLocaleString(),inSeason:p?inSeason(p):false,seen:1,refs:[],tax:'',usda:null};
-    gain=p?(inSeason(p)?p.seeds:p.seeds/2):50;line=p?(inSeason(p)?'New dex entry!':'New entry (out of bloom: half seeds)'):'Wild find!';
-    await dbPut(e);enrich(e).then(()=>dbPut(e));
-  }
-  if(p&&G.bountyDay!==t&&bountyPlant().no===p.no){gain*=3;G.bountyDay=t;G.bounties++;line+=' Bounty x3!'}
-  G.seeds+=gain;saveG();await reload();
-  toast(p,`You caught a ${p?.common||c.common||c.sci}!`,`${line} +${gain.toLocaleString()} seeds`);
-  checkGoals();checkStory();
-}
-const toasts=[];let toasting=false;
-function toast(p,title,msg){toasts.push([p,title,msg]);if(!toasting)nextToast()}
-function nextToast(){
-  const t=toasts.shift();if(!t){toasting=false;return}toasting=true;const [p,title,msg]=t;
-  const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');
-  d.innerHTML=`${p?spr(p,false):''}<div><b>${esc(title)}</b><span>${esc(msg)}</span></div>`;
-  $('#screen').append(d);setTimeout(()=>{d.remove();nextToast()},2800);
-}
+async function catchIt(c){const id=idOf(c),old=dex.find(d=>d.id===id),p=c.p,t=today();
+  if(!G.days.includes(t))G.days.push(t);if(!G.seasons.includes(season()))G.seasons.push(season());let gain,line;
+  if(old){old.seen=(old.seen||1)+1;gain=Math.round((p?p.seeds:50)*.1);line=`Seen again (×${old.seen})`;await dbPut(old)}
+  else{const e={id,no:p?.no||0,sci:p?.sci||c.sci,common:p?.common||c.common,family:p?.family||c.family,score:c.score,gbifId:c.gbifId,powoId:c.powoId,photo:lastPhoto||'',ref:c.ref,caught:new Date().toLocaleDateString(),inSeason:p?inSeason(p):false,seen:1,refs:[],tax:'',usda:null};
+    gain=p?(inSeason(p)?p.seeds:p.seeds/2):50;line=p?(inSeason(p)?'New PlantDex page!':'New page (out of season: half seeds)'):'Wild find!';await dbPut(e);enrich(e).then(()=>dbPut(e))}
+  if(p&&G.bountyDay!==t&&bountyPlant().no===p.no){gain*=3;G.bountyDay=t;G.bounties++;line+=' Bounty ×3!'}
+  G.seeds+=gain;saveG();await reload();beep(660,.08);setTimeout(()=>beep(990,.14),110);
+  toast(p,`Caught ${p?.common||c.common||c.sci}!`,`${line} +${gain.toLocaleString()} seeds`);
+  cands=[];$('#still').removeAttribute('src');
+  if(p){view='dex';dexF='all';dexI=dexList().findIndex(x=>x.p?.no===p.no);}else{view='dex';dexF='wild';dexI=dexList().length-1}
+  pg=0;render('flip');checkGoals();checkStory()}
 
-/* ---------- facts from GBIF + USDA ---------- */
 async function getJSON(u){const r=await fetch(u,{headers:{Accept:'application/json'}});if(!r.ok)throw 0;return r.json()}
 const fmt=v=>Array.isArray(v)?v.map(x=>typeof x==='object'&&x?Object.values(x).filter(y=>typeof y==='string').join(' '):x).join(', '):(v||'');
-async function enrich(e){
-  if(!e.gbifId&&e.sci){try{const m=await getJSON(`${GBIF}/species/match?name=${encodeURIComponent(e.sci)}&kingdom=Plantae`);if(m.usageKey)e.gbifId=m.usageKey}catch{}}
-  const jobs=[];
-  if(e.gbifId){
-    jobs.push(getJSON(`${GBIF}/species/${e.gbifId}`).then(s=>{e.tax=[s.kingdom,s.order,s.family,s.genus].filter(Boolean).join(' › ')}).catch(()=>{}));
-    jobs.push(getJSON(`${GBIF}/occurrence/search?taxonKey=${e.gbifId}&mediaType=StillImage&limit=8`).then(o=>{e.refs=(o.results||[]).flatMap(r=>(r.media||[]).map(m=>m.identifier)).filter(u=>/^https:/.test(u||'')).slice(0,8)}).catch(()=>{}));
-  }
-  jobs.push((async()=>{try{
-    const hits=await getJSON(`${USDA}/PlantSearch?searchText=${encodeURIComponent(e.sci)}`);
-    const h=(hits||[]).map(x=>x.Plant||x).find(p=>(p.ScientificName||'').toLowerCase().includes((e.sci||'').toLowerCase()));if(!h)return;
-    const p=await getJSON(`${USDA}/PlantProfile?symbol=${encodeURIComponent(h.Symbol)}`);
-    e.usda={symbol:p.Symbol||h.Symbol,native:fmt(p.NativeStatuses),habit:fmt(p.GrowthHabits),duration:fmt(p.Durations||p.Duration)};
-  }catch{}})());
-  await Promise.all(jobs);
-}
+async function enrich(e){if(!e.gbifId&&e.sci){try{const m=await getJSON(`${GBIF}/species/match?name=${encodeURIComponent(e.sci)}&kingdom=Plantae`);if(m.usageKey)e.gbifId=m.usageKey}catch{}}
+  const jobs=[];if(e.gbifId)jobs.push(getJSON(`${GBIF}/species/${e.gbifId}`).then(s=>{e.tax=[s.order,s.family,s.genus].filter(Boolean).join(' › ')}).catch(()=>{}));
+  jobs.push((async()=>{try{const hits=await getJSON(`${USDA}/PlantSearch?searchText=${encodeURIComponent(e.sci)}`);const h=(hits||[]).map(x=>x.Plant||x).find(p=>(p.ScientificName||'').toLowerCase().includes((e.sci||'').toLowerCase()));if(!h)return;const p=await getJSON(`${USDA}/PlantProfile?symbol=${encodeURIComponent(h.Symbol)}`);e.usda={symbol:p.Symbol||h.Symbol,native:fmt(p.NativeStatuses)}}catch{}})());
+  await Promise.all(jobs)}
 
-/* ---------- live ID: wait for a steady, sharp, new frame ---------- */
-let stream=null, timer=null, prev=null, shotGray=null, steady=0, lastShot=0;
+/* ---------- live ID ---------- */
+let stream=null,timer=null,prev=null,shotGray=null,steady=0,lastShot=0;
 const tiny=document.createElement('canvas');tiny.width=64;tiny.height=48;const tctx=tiny.getContext('2d',{willReadFrequently:true});
 function gray(){tctx.drawImage($('#video'),0,0,64,48);const d=tctx.getImageData(0,0,64,48).data,g=new Float32Array(3072);for(let i=0;i<3072;i++)g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;return g}
 const diff=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s/a.length};
 function sharp(g){let s=0,s2=0,n=0;for(let y=1;y<47;y++)for(let x=1;x<63;x++){const i=y*64+x,l=4*g[i]-g[i-1]-g[i+1]-g[i-64]-g[i+64];s+=l;s2+=l*l;n++}return s2/n-(s/n)**2}
-function tick(){
-  if(!stream||busy)return;const g=gray();
-  const still=prev&&diff(g,prev)<5, crisp=sharp(g)>40, fresh=!shotGray||diff(g,shotGray)>16;
-  prev=g;steady=still&&crisp&&fresh?steady+150:0;
+function tick(){if(!stream||busy)return;const g=gray();const still=prev&&diff(g,prev)<5,crisp=sharp(g)>40,fresh=!shotGray||diff(g,shotGray)>16;prev=g;steady=still&&crisp&&fresh?steady+150:0;
   $('#ringArc').style.strokeDashoffset=427*(1-Math.min(1,steady/1200));
   status(!fresh?'Got it. Move to a new plant.':!crisp?'Get closer or find better light…':!still?'Hold still…':'Locking on…');
-  if(steady>=1200&&Date.now()-lastShot>4000){steady=0;lastShot=Date.now();shotGray=g;snap()}
-}
+  if(steady>=1200&&Date.now()-lastShot>4000){steady=0;lastShot=Date.now();shotGray=g;snap()}}
 async function snap(){if(!stream)return;const {blob}=await shrink($('#video'),1280);const t=await shrink(blob,400);identify(blob,t.url)}
-async function startLive(){
-  if(stream)return stopLive();
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:false})}
-  catch{status('Camera blocked. Use Photo, or open the page over https.');return}
-  const v=$('#video');v.srcObject=stream;await v.play();
-  show('#video');$('#ring').classList.remove('hide');$('#liveBtn').textContent='Stop live';$('#snapBtn').disabled=false;
-  shotGray=null;steady=0;timer=setInterval(tick,150);
-}
-function stopLive(){clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;$('#ring').classList.add('hide');$('#liveBtn').textContent='Start live ID';$('#snapBtn').disabled=true;show('#idle')}
-function show(sel){['#idle','#video','#still'].forEach(s=>$(s).classList.toggle('hide',s!==sel))}
-function status(t){const s=$('#status');s.textContent=t;s.classList.remove('hide')}
+async function startLive(){if(stream)return stopLive();cands=[];$('#still').removeAttribute('src');
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:false})}catch{scr('#vIdle');status('Camera blocked. Use Photo instead.');return}
+  const v=$('#video');v.srcObject=stream;await v.play();scr('#video','#ring','#sStatus');shotGray=null;steady=0;timer=setInterval(tick,150);if(view==='scan')render()}
+function stopLive(keep){clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null;if(!keep&&view==='scan'){scr('#vIdle')}else if(keep&&lastPhoto){$('#still').src=lastPhoto;scr('#still','#sStatus')}}
 
-/* ---------- views ---------- */
-function renderBounty(){
-  const p=bountyPlant(),done=G.bountyDay===today();
-  $('#bounty').innerHTML=`${spr(p,!caughtNo(p.no))}<div><b>${done?'Bounty complete!':'Today\'s bounty'}</b>
-  ${done?'Come back tomorrow for a new one.':`Catch a <strong>${esc(p.common)}</strong> today for triple seeds. Look in: ${esc(p.habitat.toLowerCase())}.`}</div>`;
-}
-let filter='all';
-function card(p){
-  const c=caughtNo(p.no);
-  return `<button class="card" data-no="${p.no}" style="--rc:${RC[p.rarity]}">${c&&G.donated.includes(p.no)?'<span class="ribbon">Donated</span>':''}
-  <span class="art">${spr(p,!c)}</span><div class="t"><span class="num">#${pad(p.no)} <span class="stars">${stars(p.stars)}</span></span><b>${c?esc(p.common):'???'}</b>
-  <span class="mute">${c?esc(p.sci):(inSeason(p)?'Blooming now':'Blooms '+MN[p.months[0]-1])}</span></div></button>`;
-}
-function renderDex(){
-  const list=ROSTER.filter(p=>filter==='all'||(filter==='now'&&inSeason(p)&&hourOk(p.hours))||(filter==='leaving'&&leaving(p))||(filter==='missing'&&!caughtNo(p.no))||(filter==='flower'&&p.type!=='food')||(filter==='food'&&p.type==='food'));
-  $('#grid').innerHTML=list.length?list.map(card).join(''):'<p class="empty">Nothing here right now.</p>';
-  const wild=dex.filter(d=>!d.no);
-  $('#wild').innerHTML=wild.length?wild.map(d=>`<button class="card" data-id="${esc(d.id)}" style="--rc:var(--line)"><span class="art">${d.photo||d.ref?`<img src="${esc(d.photo||d.ref)}" alt="" style="width:100%;height:100%;object-fit:cover">`:''}</span><div class="t"><b>${esc(d.common||d.sci)}</b><span class="mute">${esc(d.sci)}</span></div></button>`).join(''):'<p class="empty">None yet.</p>';
-}
-function openEntry(no,id){
-  const p=no?ROSTER[no-1]:null, d=p?caughtNo(p.no):dex.find(x=>x.id===id);
-  const row=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'', m=month();
-  if(p&&!d){sheet(`<div class="hero solo" style="--rc:${RC[p.rarity]}">${spr(p,true)}<button class="close" data-close>Close</button></div>
-    <div class="body"><span class="num">#${pad(p.no)} <span class="stars">${stars(p.stars)}</span></span><h2>???</h2>
-    <p>Not caught yet. Here's a hint:</p><div class="cal">${MN.map((x,i)=>`<span class="${p.months.includes(i+1)?'on':''} ${i+1===m?'now':''}">${x[0]}</span>`).join('')}</div>
-    <dl class="facts">${row('Where',p.habitat)}${row('Shows up',p.hours==='day'?'Daytime':p.hours==='morning'?'Mornings':'Dusk and night')}${row('Worth',p.seeds.toLocaleString()+' seeds')}</dl></div>`);return}
-  const top=p?`<div class="hero" style="--rc:${RC[p.rarity]}">${spr(p,false)}${d.photo?`<img src="${esc(d.photo)}" alt="Your photo">`:''}<button class="close" data-close>Close</button></div>`
-    :`<div class="hero solo" style="--rc:var(--line)">${d.photo||d.ref?`<img src="${esc(d.photo||d.ref)}" alt="">`:'<span></span>'}<button class="close" data-close>Close</button></div>`;
-  sheet(`${top}<div class="body">${p?`<span class="num">#${pad(p.no)} <span class="stars">${stars(p.stars)}</span> ${esc(p.rarity)}</span>`:'<span class="num">Wild find</span>'}
-  <h2>${esc(p?.common||d.common||d.sci)}</h2><i>${esc(d.sci)}</i>
-  ${p?`<div class="cal">${MN.map((x,i)=>`<span class="${p.months.includes(i+1)?'on':''} ${i+1===m?'now':''}">${x[0]}</span>`).join('')}</div><p class="mute">${p.type==='food'?'Season to find it in bloom or ready to harvest':'Bloom months'}${G.hemi==='S'?' (Southern Hemisphere)':''}. Pink outline is now.</p><div class="fact">${esc(p.fact)}</div>${p.type==='food'?`<p class="mute"><strong>Never eat a plant based on an app ID alone.</strong> Some edible plants have poisonous look-alikes. Check with a local expert first.</p>`:''}`:''}
-  <dl class="facts">${row('Family',d.family)}${row('Lineage',d.tax)}${p?row('What you eat',p.food)+row('Where',p.habitat)+row('Origin',p.origin)+row('Shows up',p.hours==='day'?'Daytime':p.hours==='morning'?'Mornings':'Dusk and night'):''}
-  ${row('Caught',d.caught)}${row('Times seen',String(d.seen||1))}${d.usda?row('US status',d.usda.native)+row('Growth habit',d.usda.habit)+row('Lifespan',d.usda.duration):''}</dl>
-  ${d.refs?.length?`<h3 style="font-size:16px">Reference photos</h3><div class="refs">${d.refs.map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div><p class="mute">Photos via GBIF. Licenses vary by photographer.</p>`:''}
-  <div class="links">${d.gbifId?`<a href="https://www.gbif.org/species/${esc(d.gbifId)}" target="_blank" rel="noopener">GBIF</a>`:''}${d.usda?.symbol?`<a href="https://plants.usda.gov/plant-profile/${esc(d.usda.symbol)}" target="_blank" rel="noopener">USDA PLANTS</a>`:''}${d.powoId?`<a href="https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:${esc(d.powoId)}" target="_blank" rel="noopener">Kew POWO</a>`:''}</div>
-  <div class="ctrls" style="margin-top:20px">${p&&!G.donated.includes(p.no)?`<button class="btn" data-donate="${p.no}">Donate to Prof. Fern</button>`:''}<button class="btn2" data-refresh="${esc(d.id)}">Refresh info</button></div></div>`);
-}
-function renderHerb(){
-  const fams={};ROSTER.forEach(p=>(fams[p.family]??=[]).push(p));
-  $('#wings').innerHTML=`<h2 style="font-size:clamp(24px,4vw,32px);margin:0 0 4px">Herbarium</h2><p class="mute" style="margin-top:0">${G.donated.length} of ${ROSTER.length} pressed. Each family gets its own wing.</p>`+
-    Object.entries(fams).sort((a,b)=>b[1].length-a[1].length).map(([f,ps])=>`<div class="wing"><h3>${esc(f)} <span class="mute">${ps.filter(p=>G.donated.includes(p.no)).length}/${ps.length}</span></h3>
-    <div class="cases">${ps.map(p=>`<div class="case ${G.donated.includes(p.no)?'on':''}" title="${G.donated.includes(p.no)?esc(p.common):'Empty case'}">${G.donated.includes(p.no)?spr(p,false):''}</div>`).join('')}</div></div>`).join('');
-}
-function donate(no){
-  const p=ROSTER[no-1];if(!p||G.donated.includes(no)||!caughtNo(no))return;
-  G.donated.push(no);G.seeds+=Math.round(p.seeds*.2);saveG();
-  say(`Ah, a ${p.common}! Did you know? ${p.fact} I will press it for the ${p.family} wing. (+${Math.round(p.seeds*.2)} seeds)`);
-  $('#sheet').classList.add('hide');setTab('Herb');renderAll();checkGoals();checkStory();
-}
-let sayT=null;
-function say(t){clearInterval(sayT);const el=$('#profSays');if(matchMedia('(prefers-reduced-motion:reduce)').matches){el.textContent=t;return}let i=0;el.textContent='';sayT=setInterval(()=>{el.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(sayT)},22)}
-function pickDonation(){
-  const ready=ROSTER.filter(p=>caughtNo(p.no)&&!G.donated.includes(p.no));
-  if(!ready.length){say('Hmm, nothing new to press. Catch more dex plants and come back!');return}
-  sheet(`<div class="body"><h2>Donate</h2><p class="mute">Pick a plant for the herbarium.</p><div class="pick">${ready.map(p=>`<button class="card" data-donate="${p.no}" style="--rc:${RC[p.rarity]}"><span class="art">${spr(p,false)}</span><div class="t"><b>${esc(p.common)}</b></div></button>`).join('')}</div>
-  <div class="ctrls"><button class="btn2" data-close>Close</button></div>
-  <h3 style="margin-top:24px">Story</h3><p class="mute">Replay a scene you've seen.</p>
-  <div class="ctrls">${Object.entries(SCENES).filter(([id])=>G.scenes.includes(id)).map(([id,s])=>`<button class="btn2" data-replay="${esc(id)}">${esc(s.title||id)}</button>`).join('')||'<span class="mute">None yet.</span>'}</div></div>`);
-}
+/* ---------- A button and MENU ---------- */
+function pressA(){$('#a').classList.add('on');setTimeout(()=>$('#a').classList.remove('on'),120);
+  if(view==='menu')return go('scan');
+  if(view==='scan'){if(cands.length)return catchIt(cands[ci]);if(stream){lastShot=Date.now();return snap()}return startLive()}
+  if(view==='dex'){const it=dexList()[dexI];if(it?.p&&caughtNo(it.p.no)&&!G.donated.includes(it.p.no))return donate(it.p.no);return flip(1)}
+  if(view==='herb'){view='donate';donI=0;pg=0;return render('flip')}
+  if(view==='donate'){const ready=ROSTER.filter(p=>caughtNo(p.no)&&!G.donated.includes(p.no));if(ready[donI])return donate(ready[donI].no);return go('herb')}
+  if(view==='goals')return turn(1);
+  if(view==='settings')return saveSettings()}
+function flip(d){beep(560,.04,'triangle');if(view==='dex'){const n=dexList().length;if(!n)return;dexI=(dexI+d+n)%n;pg=0}else if(view==='scan'&&cands.length){ci=(ci+d+cands.length)%cands.length}else if(view==='donate'){const n=ROSTER.filter(p=>caughtNo(p.no)&&!G.donated.includes(p.no)).length;if(n)donI=(donI+d+n)%n}else return turn(d);render('flip')}
+function turn(d){const np=clamp(pg+d,0,pages.length-1);if(np===pg)return;if(view==='settings'&&($('#nameSet')||$('#hemiIn')||$('#keyIn'))){const n=$('#nameSet'),h=$('#hemiIn'),k=$('#keyIn');if(n&&n.value.trim())G.name=n.value.trim().slice(0,14);if(h)G.hemi=h.value;if(k)store.set('pn_key',k.value.trim());saveG()}pg=np;beep(640,.03,'triangle');card({nav:navTitle,anim:'slide'})}
+function saveSettings(){const n=$('#nameSet'),h=$('#hemiIn'),k=$('#keyIn');if(n)G.name=n.value.trim().slice(0,14)||G.name;if(h)G.hemi=h.value;if(k)store.set('pn_key',k.value.trim());saveG();toast(null,'Saved','Settings saved.');beep(880,.06)}
 
-/* ---------- goals ---------- */
-const dexed=()=>dex.filter(d=>d.no).map(d=>ROSTER[d.no-1]);
-const GOALS=[
- ['First sprout','Catch any plant',()=>dex.length,1,200],
- ['Bouquet','Fill 10 dex slots',()=>dexed().length,10,1000],
- ['Daisy chain','Catch 5 aster-family plants',()=>dexed().filter(p=>p.family==='Asteraceae').length,5,800],
- ['Night owl','Catch a night bloomer',()=>dexed().filter(p=>p.hours==='night').length,1,600],
- ['Bog walker','Catch a carnivorous plant',()=>dexed().filter(p=>/Sarraceniaceae|Droseraceae/.test(p.family)).length,1,1500],
- ['Rare hunter','Catch 3 rare or legendary plants',()=>dexed().filter(p=>p.stars>=3).length,3,2000],
- ['Legend','Catch a legendary plant',()=>dexed().filter(p=>p.stars===4).length,1,5000],
- ['Four seasons','Catch plants in all 4 seasons',()=>G.seasons.length,4,3000],
- ['Farmers market','Catch 5 food plants',()=>dexed().filter(p=>p.type==='food').length,5,1000],
- ['Forager','Catch 3 wild foods',()=>dexed().filter(p=>p.forage).length,3,1500],
- ['Bounty hunter','Finish 5 daily bounties',()=>G.bounties,5,1500],
- ['Regular','Go plant hunting on 7 different days',()=>G.days.length,7,1000],
- ['Patron','Donate 20 plants',()=>G.donated.length,20,4000],
- ['Complete dex','Catch all '+ROSTER.length,()=>dexed().length,ROSTER.length,20000]];
-function checkGoals(){let n=0;for(const [name,,f,max,rw] of GOALS)if(f()>=max&&!G.claimed.includes(name)){G.claimed.push(name);G.seeds+=rw;n++;toast(null,'Goal: '+name,`+${rw.toLocaleString()} seeds`)}if(n){saveG();renderAll()}}
-function renderGoals(){
-  $('#goals').innerHTML=GOALS.map(([name,desc,f,max,rw])=>{const v=Math.min(f(),max),ok=G.claimed.includes(name);
-    return `<div class="goal"><div><b class="${ok?'done':''}">${ok?'✓ ':''}${esc(name)}</b><br><span class="mute">${esc(desc)} · ${v}/${max}</span></div><span class="rw">${rw.toLocaleString()} seeds</span><div class="meter"><span style="width:${v/max*100}%"></span></div></div>`}).join('');
-}
-
-/* ---------- sheet + settings ---------- */
-function sheet(html){$('#sheetBody').innerHTML=html;$('#sheet').classList.remove('hide')}
-function openSettings(){
-  sheet(`<div class="body"><h2>Settings</h2>
-  <p class="mute">Get a free key at my.plantnet.org (500 IDs a day). In your Pl@ntNet account, add this site's domain to the key's allowed domains.</p>
-  <label class="field">Pl@ntNet API key<input id="keyIn" value="${esc(store.get('pn_key')||'')}" autocomplete="off"></label>
-  <label class="field">Flora / project<input id="projIn" value="${esc(store.get('pn_proj')||'all')}"></label>
-  <label class="field">Your name<input id="nameSet" maxlength="14" value="${esc(G.name)}"></label>
-  <label class="field">Hemisphere<select id="hemiIn"><option value="N">Northern</option><option value="S" ${G.hemi==='S'?'selected':''}>Southern</option></select></label>
-  <div class="ctrls"><button class="btn" id="saveKey">Save</button><button class="btn2" id="exportBtn">Backup</button><button class="btn2" id="importBtn">Restore</button><button class="btn2" data-close>Close</button></div>
-  <h3 style="margin-top:24px">Story</h3><p class="mute">Replay a scene you've seen.</p>
-  <div class="ctrls">${Object.entries(SCENES).filter(([id])=>G.scenes.includes(id)).map(([id,s])=>`<button class="btn2" data-replay="${esc(id)}">${esc(s.title||id)}</button>`).join('')||'<span class="mute">None yet.</span>'}</div></div>`);
-}
-
-/* ---------- events ---------- */
-function setTab(t){['Scan','Dex','Herb','Goals'].forEach(x=>$('#view'+x).classList.toggle('hide',x!==t));$$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));if(t!=='Scan')stopLive()}
-$$('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
-$('#liveBtn').onclick=startLive;
-$('#snapBtn').onclick=()=>{lastShot=Date.now();snap()};
-$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;stopLive();const big=await shrink(f,1280),t=await shrink(f,400);$('#still').src=big.url;show('#still');identify(big.blob,t.url);e.target.value=''};
-$('#cands').onclick=e=>{const b=e.target.closest('[data-i]');if(b)catchIt(cands[b.dataset.i])};
-$('#searchForm').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim().toLowerCase();if(!q)return;lastPhoto=null;
+$('#a').addEventListener('click',pressA);$('#a').addEventListener('contextmenu',e=>e.preventDefault());
+$('#menu').addEventListener('click',()=>{if(view==='menu'&&pg===0)return;go('menu')});
+$('#msg').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.nav)return flip(+b.dataset.nav);if(b.dataset.pg)return turn(+b.dataset.pg);
+  if(b.dataset.go){if(b.dataset.go==='bounty'){pg=1;return card({nav:null,anim:'slide'})}return go(b.dataset.go)}
+  if(b.dataset.replay)return playScene(b.dataset.replay,true);
+  const a=b.dataset.act;
+  if(a==='live')return startLive();if(a==='photo')return $('#file').click();if(a==='catch')return catchIt(cands[ci]);
+  if(a==='again'){cands=[];$('#still').removeAttribute('src');scr('#vIdle');return render('slide')}
+  if(a==='donateThis'){const it=dexList()[dexI];return it?.p&&donate(it.p.no)}
+  if(a==='donate'){view='donate';donI=0;pg=0;return render('flip')}if(a==='press')return pressA();
+  if(a==='save')return saveSettings();
+  if(a==='copy'){const t=JSON.stringify({game:G,dex});try{await navigator.clipboard.writeText(t);b.textContent='Copied!'}catch{$('#bk').value=t;$('#bk').select();b.textContent='Copy it below'}}
+  if(a==='restore'){try{const j=JSON.parse($('#bk').value);Object.assign(G,j.game||{});saveG();for(const x of j.dex||[])if(x&&x.id)await dbPut(x);await reload();toast(null,'Restored','Your save is back.');render()}catch{b.textContent='Bad save'}}});
+$('#msg').addEventListener('change',e=>{if(e.target.id==='dexF'){dexF=e.target.value;dexI=0;pg=0;render('flip')}});
+$('#msg').addEventListener('submit',async e=>{if(e.target.id!=='searchForm')return;e.preventDefault();const q=$('#q').value.trim().toLowerCase();if(!q)return;lastPhoto=null;
   const local=ROSTER.filter(p=>p.common.toLowerCase().includes(q)||p.sci.toLowerCase().includes(q)).slice(0,4).map(p=>({species:{scientificNameWithoutAuthor:p.sci,commonNames:[p.common],family:{scientificNameWithoutAuthor:p.family}}}));
-  let remote=[];try{const r=await getJSON(`${GBIF}/species/suggest?q=${encodeURIComponent(q)}&datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&limit=20`);
-    remote=r.filter(x=>x.kingdom==='Plantae'&&x.rank==='SPECIES'&&!byName.has(key2(x.canonicalName))).slice(0,4).map(x=>({species:{scientificNameWithoutAuthor:x.canonicalName,commonNames:[],family:{scientificNameWithoutAuthor:x.family}},gbif:{id:x.key}}))}catch{}
-  showCands([...local,...remote]);status('Search results. Manual catches still count.')};
-$('#filters').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;$$('#filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderDex()};
-$('#grid').onclick=e=>{const c=e.target.closest('[data-no]');if(c)openEntry(+c.dataset.no)};
-$('#wild').onclick=e=>{const c=e.target.closest('[data-id]');if(c)openEntry(0,c.dataset.id)};
-$('#bounty').onclick=()=>openEntry(bountyPlant().no);
-$('#openSettings').onclick=openSettings;
-$('#donateBtn').onclick=pickDonation;
-$('#sheet').onclick=async e=>{
-  const t=e.target, b=t.closest('button');
-  if(t===$('#sheet')||t.closest('[data-close]'))return $('#sheet').classList.add('hide');
-  if(!b)return;
-  if(b.dataset.donate)return donate(+b.dataset.donate);
-  if(b.dataset.replay){$('#sheet').classList.add('hide');return playScene(b.dataset.replay,true)}
-  if(b.id==='saveKey'){G.name=$('#nameSet').value.trim().slice(0,14)||G.name;store.set('pn_key',$('#keyIn').value.trim());store.set('pn_proj',$('#projIn').value.trim()||'all');G.hemi=$('#hemiIn').value;saveG();renderAll();$('#sheet').classList.add('hide');status('Saved. Ready to identify.')}
-  if(b.dataset.refresh){const d=dex.find(x=>x.id===b.dataset.refresh);b.textContent='Refreshing…';await enrich(d);await dbPut(d);await reload();openEntry(d.no,d.id)}
-  if(b.id==='exportBtn')sheet(`<div class="body"><h2>Backup</h2><p class="mute">Copy this somewhere safe.</p><textarea id="expTxt" readonly>${esc(JSON.stringify({game:G,dex}))}</textarea><div class="ctrls"><button class="btn" id="doCopy">Copy</button><button class="btn2" data-close>Close</button></div></div>`);
-  if(b.id==='importBtn')sheet(`<div class="body"><h2>Restore</h2><p class="mute">Paste a backup. It replaces your seeds and goals and merges catches.</p><textarea id="impTxt"></textarea><div class="ctrls"><button class="btn" id="doImport">Restore</button><button class="btn2" data-close>Close</button></div></div>`);
-  if(b.id==='doCopy'){try{await navigator.clipboard.writeText($('#expTxt').value);b.textContent='Copied'}catch{$('#expTxt').select();b.textContent='Press copy on your keyboard'}}
-  if(b.id==='doImport'){try{const j=JSON.parse($('#impTxt').value);Object.assign(G,j.game||{});saveG();for(const x of j.dex||[])if(x&&x.id)await dbPut(x);await reload();$('#sheet').classList.add('hide')}catch{b.textContent='That backup did not parse'}}
-};
+  let remote=[];try{const r=await getJSON(`${GBIF}/species/suggest?q=${encodeURIComponent(q)}&datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&limit=20`);remote=r.filter(x=>x.kingdom==='Plantae'&&x.rank==='SPECIES'&&!byName.has(key2(x.canonicalName))).slice(0,4).map(x=>({species:{scientificNameWithoutAuthor:x.canonicalName,commonNames:[],family:{scientificNameWithoutAuthor:x.family}},gbif:{id:x.key}}))}catch{}
+  setCands([...local,...remote])});
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(stream)stopLive();const big=await shrink(f,1280),t=await shrink(f,400);$('#still').src=big.url;scr('#still','#sStatus');view='scan';identify(big.blob,t.url);e.target.value=''};
+/* swipe on the screen flips cards */
+let sx=null;$('#scr').addEventListener('pointerdown',e=>{sx=e.clientX});$('#scr').addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40)flip(dx<0?1:-1)});
+document.addEventListener('keydown',e=>{if(document.body.classList.contains('storymode'))return;if(e.target.matches('input,textarea,select'))return;
+  const k=e.key;if(k==='ArrowLeft'){e.preventDefault();flip(-1)}else if(k==='ArrowRight'){e.preventDefault();flip(1)}else if(k==='ArrowUp'){e.preventDefault();turn(-1)}else if(k==='ArrowDown'){e.preventDefault();turn(1)}else if(k===' '||k==='Enter'){e.preventDefault();pressA()}else if(k==='Escape')go('menu')});
 
-/* ---------- story scenes ---------- */
-const SCENES=window.SCENES||{};
-document.body.append($('#scene'));
-const TRIG={intro:()=>true,firstCatch:()=>dex.length>0,firstFood:()=>dexed().some(p=>p.type==='food'),night:()=>dexed().some(p=>p.hours==='night'),
-  firstDonation:()=>G.donated.length>0,firstRare:()=>dexed().some(p=>p.stars>=3),legendary:()=>dexed().some(p=>p.stars===4),complete:()=>dexed().length>=ROSTER.length};
+/* ---------- story scenes (full screen, like Baba's Kitchen) ---------- */
+const TRIG={intro:()=>true,firstCatch:()=>dex.length>0,firstFood:()=>dexed().some(p=>p.type==='food'),night:()=>dexed().some(p=>p.hours==='night'),firstDonation:()=>G.donated.length>0,firstRare:()=>dexed().some(p=>p.stars>=3),legendary:()=>dexed().some(p=>p.stars===4),complete:()=>dexed().length>=ROSTER.length};
 const trig=t=>{const m=/^dex:(\d+)$/.exec(t||'');return m?dexed().length>=+m[1]:(TRIG[t]||(()=>false))()};
-let sc=null;const scQueue=[];
-function checkStory(){for(const [id,s] of Object.entries(SCENES))if(!G.scenes.includes(id)&&!scQueue.includes(id)&&sc?.id!==id&&trig(s.trigger))scQueue.push(id);if(!sc&&scQueue.length)setTimeout(()=>playScene(scQueue.shift()),toasting?1800:300)}
-const FERN={neutral:['happy-1'],thinking:['sleepy-1'],happy:['happy-1','happy-2','happy-3','happy-4'],surprised:['surprised-1','surprised-2','surprised-3','surprised-4'],sleepy:['sleepy-1','sleepy-2','sleepy-3','sleepy-4'],angry:['angry-1','angry-2','angry-3','angry-4']};
-Object.values(FERN).flat().forEach(n=>{const i=new Image();i.src=`sprites/fern/fern-${n}.png`});
-let fernAnim=null;
-function setFern(expr){const f=$('#fernImg');clearInterval(fernAnim);if(f.dataset.failed)return;const fr=FERN[expr]||FERN.neutral;let k=0;f.src=`sprites/fern/fern-${fr[0]}.png`;if(fr.length>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches)fernAnim=setInterval(()=>{k=(k+1)%fr.length;f.src=`sprites/fern/fern-${fr[k]}.png`},220)}
-function playScene(id,replay){const s=SCENES[id];if(!s||sc)return;sc={id,replay,i:-1,typing:false,timer:null};if(stream)stopLive();document.body.classList.add('story');$('#scene').classList.remove('hide','leaving');nextLine()}
-function fill(t){return t.replace(/\{name\}/g,G.name||'friend')}
-function nextLine(){
-  if(!sc)return;const L=SCENES[sc.id].lines;
-  if(sc.typing){clearInterval(sc.timer);sc.typing=false;$('#line').textContent=fill(L[sc.i].t);afterType();return}
+let sc=null;const sq=[];
+function checkStory(){for(const [id,s] of Object.entries(SCENES))if(!G.scenes.includes(id)&&!sq.includes(id)&&sc?.id!==id&&trig(s.trigger))sq.push(id);if(!sc&&sq.length)setTimeout(()=>playScene(sq.shift()),tbusy?1800:300)}
+const fill=t=>t.replace(/\{name\}/g,G.name||'friend');
+function playScene(id){const s=SCENES[id];if(!s||sc)return;if(stream)stopLive();sc={id,i:-1,typing:false,timer:null};document.body.classList.add('storymode');nextLine()}
+function nextLine(){if(!sc)return;const L=SCENES[sc.id].lines;
+  if(sc.typing){clearInterval(sc.timer);sc.typing=false;$('#stext').textContent=fill(L[sc.i].t);return after()}
   if(!$('#nameForm').classList.contains('hide'))return;
   sc.i++;if(sc.i>=L.length)return endScene();
-  const ln=L[sc.i],txt=fill(ln.t);setFern(ln.e);$('#more').classList.add('hide');$('#fernImg').classList.add('talk');
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches){$('#line').textContent=txt;return afterType()}
-  let k=0;sc.typing=true;$('#line').textContent='';
-  sc.timer=setInterval(()=>{$('#line').textContent=txt.slice(0,++k);if(k>=txt.length){clearInterval(sc.timer);sc.typing=false;afterType()}},24);
-}
-function afterType(){$('#fernImg').classList.remove('talk');const ln=SCENES[sc.id].lines[sc.i];
-  if(ln.ask==='name'){$('#nameForm').classList.remove('hide');$('#nameIn').value=G.name||'';setTimeout(()=>$('#nameIn').focus(),50)}else $('#more').classList.remove('hide')}
-function endScene(){const id=sc.id;clearInterval(sc.timer);clearInterval(fernAnim);if(!G.scenes.includes(id))G.scenes.push(id);saveG();sc=null;renderAll();
-  if(scQueue.length){$('#line').textContent='';return setTimeout(()=>playScene(scQueue.shift()),300)}
-  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;$('#scene').classList.add('leaving');
-  setTimeout(()=>{$('#scene').classList.add('hide');$('#scene').classList.remove('leaving');document.body.classList.remove('story');const sh=$('#shell');sh.classList.add('back');setTimeout(()=>sh.classList.remove('back'),500)},reduce?0:350)}
-$('#scene').onclick=e=>{if(e.target.closest('#nameForm')||e.target.closest('#skipBtn'))return;nextLine()};
-$('#skipBtn').onclick=()=>{if(!sc)return;const L=SCENES[sc.id].lines;if(!G.name&&L.some(l=>l.ask==='name')){const i=L.findIndex(l=>l.ask==='name');if(sc.i<i){clearInterval(sc.timer);sc.typing=false;sc.i=i-1;$('#nameForm').classList.add('hide');nextLine();return}}endScene()};
+  const ln=L[sc.i],txt=fill(ln.t);$('#scount').textContent=`${SCENES[sc.id].title||'Story'} · ${sc.i+1}/${L.length}`;animFern($('#fernImg'),ln.e);$('#fernImg').classList.add('talk');$('#a2').classList.remove('ready');beep(440,.03,'triangle');
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){$('#stext').textContent=txt;return after()}
+  let k=0;sc.typing=true;$('#stext').textContent='';sc.timer=setInterval(()=>{$('#stext').textContent=txt.slice(0,++k);if(k>=txt.length){clearInterval(sc.timer);sc.typing=false;after()}},26)}
+function after(){$('#fernImg').classList.remove('talk');const ln=SCENES[sc.id].lines[sc.i];if(ln.ask==='name'){$('#nameForm').classList.remove('hide');$('#nameIn').value=G.name||'';setTimeout(()=>$('#nameIn').focus(),50)}else $('#a2').classList.add('ready')}
+function endScene(){const id=sc.id;clearInterval(sc.timer);clearInterval(timers.fernImg);if(!G.scenes.includes(id))G.scenes.push(id);saveG();sc=null;
+  if(sq.length)return setTimeout(()=>playScene(sq.shift()),250);
+  document.body.classList.remove('storymode');$('#gb').animate?.([{transform:'scale(.92)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,1.4,.4,1)'});render()}
+$('#a2').onclick=nextLine;$('.stg').onclick=nextLine;
+$('#skip').onclick=()=>{if(!sc)return;const L=SCENES[sc.id].lines;const i=L.findIndex(l=>l.ask==='name');if(i>=0&&!G.name&&sc.i<i){clearInterval(sc.timer);sc.typing=false;sc.i=i-1;$('#nameForm').classList.add('hide');return nextLine()}endScene()};
 $('#nameForm').onsubmit=e=>{e.preventDefault();G.name=$('#nameIn').value.trim().slice(0,14)||'Sprout';saveG();$('#nameForm').classList.add('hide');nextLine()};
-document.addEventListener('keydown',e=>{if(sc&&(e.key==='Enter'||e.key===' ')&&$('#nameForm').classList.contains('hide')){e.preventDefault();nextLine()}});
+document.addEventListener('keydown',e=>{if(!sc||e.target.matches('input'))return;if(e.key==='Enter'||e.key===' '||e.key==='a'){e.preventDefault();nextLine()}});
 
-/* ---------- console buttons ---------- */
-const SHELLS=[['Kiwi','#8fcf3c','#5e9a1e'],['Berry','#f0477b','#b11a4c'],['Grape','#8a5cd6','#5a2fa0'],['Teal','#2bb8b0','#16807a'],['Dandelion','#ffd23f','#d49b00'],['Atomic','#b9c3c9','#7a8790']];
-let shellI=+(store.get('pb_shell')||0)%SHELLS.length;
-function paintShell(){const [,a,b]=SHELLS[shellI];document.documentElement.style.setProperty('--shellc',a);document.documentElement.style.setProperty('--shelld',b);document.querySelector('meta[name=theme-color]')?.setAttribute('content',a)}
-paintShell();
-const TABS=['Scan','Dex','Herb','Goals'];
-const curTab=()=>TABS.find(t=>!$('#view'+t).classList.contains('hide'));
-function press(k){
-  const sheetOpen=!$('#sheet').classList.contains('hide');
-  if(sc){if(k==='a'||k==='b'){if(!$('#nameForm').classList.contains('hide'))return;nextLine()}return}
-  if(k==='b'){if(sheetOpen)return $('#sheet').classList.add('hide');if(stream)return stopLive();return}
-  if(k==='start')return sheetOpen?$('#sheet').classList.add('hide'):openSettings();
-  if(k==='select'){shellI=(shellI+1)%SHELLS.length;store.set('pb_shell',shellI);paintShell();return toast(null,'Shell: '+SHELLS[shellI][0],'Press SELECT to change it again.')}
-  if(sheetOpen){const el=$('#sheet>div');if(k==='up')el.scrollBy({top:-160,behavior:'smooth'});if(k==='down')el.scrollBy({top:160,behavior:'smooth'});return}
-  if(k==='left'||k==='right'){const i=TABS.indexOf(curTab());setTab(TABS[(i+(k==='right'?1:TABS.length-1))%TABS.length]);$('#scr').scrollTop=0;return}
-  if(k==='up')return $('#scr').scrollBy({top:-160,behavior:'smooth'});
-  if(k==='down')return $('#scr').scrollBy({top:160,behavior:'smooth'});
-  if(k==='a'){const t=curTab();if(t==='Scan'){if(stream){lastShot=Date.now();snap()}else startLive()}else if(t==='Herb')pickDonation();else if(t==='Dex'){const c=$('#grid .card');c&&openEntry(+c.dataset.no)}}
-}
-$$('[data-k]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();press(b.dataset.k)}));
-document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;const m={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',z:'a',x:'b',Z:'a',X:'b',Escape:'b',Shift:'select'}[e.key];if(m&&!(sc&&(m==='left'||m==='right'))){if(m==='up'||m==='down'||m==='left'||m==='right')e.preventDefault();press(m)}});
-
-openDB().then(d=>{db=d}).catch(()=>{}).finally(()=>reload().then(checkStory));
+/* ---------- start ---------- */
+openDB().then(d=>{db=d}).catch(()=>{}).finally(async()=>{await reload();render();setRch();render();checkGoals();checkStory()});
 }
 </script>
 </body>
